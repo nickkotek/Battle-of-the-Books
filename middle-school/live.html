@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Middle School Battle of the Books: Live classroom game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+
+/* Layout: one centered column (max 760px). A slim status bar sits above a single question card; option grids collapse to one column at phone width. */
+:root {
+  /* Single dark look, by design: black page, charcoal cards, yellow accents. */
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --card: #1b1a14;
+  --fg: #fff6cc;
+  --muted: #c2b88c;
+  --line: #3d3920;
+  --accent: #ffd60a;
+  --accent-fg: #0b0b0b;
+  --accent-soft: #3b3200;
+  --ink: #ffd60a;
+  --ink-fg: #0b0b0b;
+  --ink-soft: #2e2a0e;
+  --yellow: #ffd60a;
+  --good: #6fcf7f;
+  --good-soft: #15301b;
+  --bad: #f27b7b;
+  --bad-soft: #3a1818;
+  --t1: #6aa5f5;
+  --t2: #f06595;
+  --t3: #69db7c;
+  --t4: #b197fc;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 760px; margin: 0 auto; display: grid; gap: 18px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.5rem; font-weight: 800; }
+h2 { font-size: 1.25rem; font-weight: 700; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* Top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark { position: relative; width: 84px; height: 84px; flex: none; }
+.brand-books { position: absolute; left: 19%; bottom: 4%; width: 62%; height: auto; }
+.brand-mascot { position: absolute; width: 64%; left: 23%; top: 0; filter: drop-shadow(0 0 1px #fff6cc); }
+.status { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); font-weight: 700; font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--team, var(--ink)); }
+.chip.turn { border-color: var(--team, var(--ink)); box-shadow: inset 0 0 0 1px var(--team, var(--ink)); }
+button.chip.tool { cursor: pointer; color: var(--fg); }
+button.chip.tool[aria-pressed="false"] { opacity: 0.7; }
+
+/* Cards */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow);
+}
+.stack { display: grid; gap: 18px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.between { justify-content: space-between; }
+
+/* Mode cards */
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mode {
+  text-align: left; padding: 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--fg);
+  display: grid; gap: 4px; transition: border-color .15s, background .15s;
+}
+.mode:hover { border-color: var(--ink); }
+.mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.mode strong { font-family: var(--display); font-size: 1.05rem; }
+.mode span { font-size: 0.88rem; color: var(--muted); }
+
+/* Segmented control */
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.seg button {
+  padding: 10px 18px; border: 0; background: transparent; color: var(--fg); font-weight: 700; min-width: 56px;
+  border-right: 1px solid var(--line); font-variant-numeric: tabular-nums;
+}
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-fg); }
+
+.field { display: grid; gap: 8px; }
+.field label, .field .eyebrow { display: block; }
+input[type="text"] {
+  font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); width: 100%;
+}
+.team-names { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.team-names label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 700; }
+.team-names label::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--team); }
+
+.btn {
+  padding: 12px 22px; border-radius: 12px; border: 2px solid transparent; font-weight: 800; font-family: var(--display); font-size: 1rem;
+  background: var(--ink-soft); color: var(--ink);
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--fg); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.big { font-size: 1.15rem; padding: 14px 28px; }
+
+/* Play */
+.timer { position: relative; width: 60px; height: 60px; flex: none; }
+.timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer .track { fill: none; stroke: var(--line); stroke-width: 4; }
+.timer .ring { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 119.4; stroke-dashoffset: 0; transition: stroke-dashoffset .1s linear, stroke .3s; }
+.timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.timer.urgent .ring { stroke: var(--bad); }
+.timer.urgent .num { color: var(--bad); animation: timer-pulse 1s ease-in-out infinite; }
+.timer.done .ring { stroke: var(--bad); stroke-dashoffset: 119.4; }
+@keyframes timer-pulse { 50% { transform: scale(1.15); } }
+.progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.question {
+  font-family: var(--display); font-size: clamp(1.25rem, 2.6vw, 1.6rem); font-weight: 700; line-height: 1.3; text-wrap: pretty;
+}
+.answers { display: grid; gap: 18px; }
+.answer-group { display: grid; gap: 10px; }
+.answer-group .eyebrow { display: flex; align-items: center; gap: 8px; }
+.options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.opt {
+  text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--fg);
+  font-weight: 600; line-height: 1.3; transition: border-color .15s, background .15s;
+}
+.opt:hover:not(:disabled) { border-color: var(--ink); }
+.opt[aria-pressed="true"] { border-color: var(--ink); background: var(--ink-soft); }
+.opt.correct { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.verdict { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; font-weight: 600; }
+.verdict.ok { background: var(--good-soft); border: 1px solid var(--good); }
+.verdict.miss { background: var(--bad-soft); border: 1px solid var(--bad); }
+.verdict .mark { font-weight: 800; }
+.points { font-family: var(--display); font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+/* Flash cards: one card per book, title on one side and author on the other */
+.flash-scene { perspective: 1400px; }
+.flash-card {
+  position: relative; display: block; width: 100%; min-height: 300px; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; text-align: center; cursor: pointer; transform-style: preserve-3d; transition: transform .5s;
+}
+.flash-card.flipped { transform: rotateY(180deg); }
+.flash-card.snap { transition: none; }
+.flash-face {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 28px 22px;
+  border-radius: var(--radius); border: 2px solid var(--line); background: var(--card);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.flash-face.back { transform: rotateY(180deg); border-color: var(--accent); }
+.flash-face .big-text { font-family: var(--display); font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.flash-face.back .big-text { color: var(--accent); }
+.flash-face .hint { color: var(--muted); font-size: 0.9rem; }
+.flash-nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.deck-done { text-align: center; display: grid; gap: 10px; padding: 36px 22px; border-radius: var(--radius); border: 2px solid var(--accent); }
+
+/* Results */
+.score-hero { display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+.score-hero .big { font-family: var(--display); font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat { padding: 12px 14px; border-radius: 12px; background: var(--ink-soft); display: grid; gap: 2px; }
+.stat b { font-family: var(--display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.board { display: grid; gap: 8px; }
+.board-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); }
+.board-row .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--team); flex: none; }
+.board-row b { margin-left: auto; font-variant-numeric: tabular-nums; font-family: var(--display); font-size: 1.2rem; }
+.board-row.winner { border-color: var(--accent); background: var(--accent-soft); }
+.missed { display: grid; gap: 10px; }
+.missed-item { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); display: grid; gap: 6px; font-size: 0.95rem; }
+.missed-item .q { font-weight: 700; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; }
+.tag.ok { background: var(--good-soft); color: var(--good); }
+.tag.miss { background: var(--bad-soft); color: var(--bad); }
+
+footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+/* Comic-book feedback burst after each answer */
+.pow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; }
+.pow-burst {
+  position: relative; width: min(600px, 94vw); aspect-ratio: 4 / 3; display: grid; place-items: center;
+  animation: pow-in .28s cubic-bezier(.2, 1.5, .4, 1), pow-shake .45s .28s ease-in-out 3, pow-out .35s 1.95s ease-in forwards;
+}
+.pow-burst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pow-shape { fill: var(--pow-fill, #ffd60a); stroke: #0b0b0b; stroke-width: 7; stroke-linejoin: round; }
+.pow-shape-back { fill: #0b0b0b; transform: translate(10px, 12px); }
+.pow-text {
+  position: relative; padding: 0 13%; text-align: center; font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.8rem, 6vw, 3.4rem); line-height: 1.02; letter-spacing: .01em; color: #0b0b0b; text-wrap: balance;
+  transform: rotate(-6deg); text-shadow: 3px 3px 0 #fff6cc, 5px 5px 0 #0b0b0b;
+}
+.pow-text.long { font-size: clamp(1.25rem, 4vw, 2.3rem); }
+.pow.correct { --pow-fill: #ffd60a; }
+.pow.partial { --pow-fill: #fff6cc; }
+.pow.wrong { --pow-fill: #f27b7b; }
+@keyframes pow-in { from { transform: scale(.15) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes pow-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-12px, 5px) rotate(-3deg); }
+  40% { transform: translate(12px, -5px) rotate(3deg); }
+  60% { transform: translate(-9px, -4px) rotate(-2deg); }
+  80% { transform: translate(9px, 4px) rotate(2deg); }
+}
+@keyframes pow-out { to { transform: scale(1.12); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pow-burst { animation: pow-out .35s 1.95s ease-in forwards !important; } }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .modes, .options, .breakdown, .team-names { grid-template-columns: 1fr; }
+  .flash-card { min-height: 260px; }
+  .card { padding: 18px; }
+  .score-hero .big { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+.app { position: relative; z-index: 1; }
+
+/* Live classroom game additions */
+.code-big { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 14vw, 6rem); letter-spacing: 0.12em; color: var(--accent); line-height: 1; text-align: center; }
+.team-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.team-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--team); background: var(--card); font-weight: 800; }
+.team-chip.done { background: var(--team); color: #0b0b0b; }
+input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 800; font-size: 1.6rem; text-align: center; }
+.notice { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--bad); background: var(--bad-soft); font-weight: 600; }
+.wait { text-align: center; display: grid; gap: 8px; padding: 24px 8px; }
+.wait .big-text { font-family: var(--display); font-size: 1.6rem; font-weight: 800; }
+.host-q { font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
+.team-note { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.team-note .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--team); }
+.per-team { display: grid; gap: 8px; }
+.per-team .board-row small { color: var(--muted); font-weight: 600; margin-left: 6px; }
+/* Stacks of books down both margins; shown only when the window is wide enough to leave margins free */
+.side-books { display: none; position: fixed; top: 0; bottom: 0; width: 180px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 180 440%22 width=%22180%22 height=%22440%22%3E%3Cg%3E%3Crect x=%2218%22 y=%223.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2234%22 y1=%2220.0%22 x2=%22100%22 y2=%2220.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2230%22 y=%2243.0%22 width=%22128%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2246%22 y1=%2260.0%22 x2=%22100%22 y2=%2260.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 92.0 100.0%29%22%3E%3Crect x=%2212%22 y=%2283.0%22 width=%22160%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2228%22 y1=%22100.0%22 x2=%22100%22 y2=%22100.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2226%22 y=%22123.0%22 width=%22136%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2242%22 y1=%22140.0%22 x2=%22101%22 y2=%22140.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2238%22 y=%22163.0%22 width=%22118%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2254%22 y1=%22180.0%22 x2=%22103%22 y2=%22180.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%282 91.0 220.0%29%22%3E%3Crect x=%2216%22 y=%22203.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2232%22 y1=%22220.0%22 x2=%2298%22 y2=%22220.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2224%22 y=%22243.0%22 width=%22140%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2240%22 y1=%22260.0%22 x2=%22101%22 y2=%22260.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2234%22 y=%22283.0%22 width=%22124%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2250%22 y1=%22300.0%22 x2=%22102%22 y2=%22300.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2214%22 y=%22323.0%22 width=%22156%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2230%22 y1=%22340.0%22 x2=%22100%22 y2=%22340.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 94.0 380.0%29%22%3E%3Crect x=%2228%22 y=%22363.0%22 width=%22132%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2244%22 y1=%22380.0%22 x2=%22101%22 y2=%22380.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2220%22 y=%22403.0%22 width=%22146%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2236%22 y1=%22420.0%22 x2=%22100%22 y2=%22420.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") center top / 180px 440px repeat-y; opacity: 0.9; }
+.side-books.left { left: max(8px, env(safe-area-inset-left, 0px)); }
+.side-books.right { right: max(8px, env(safe-area-inset-right, 0px)); transform: scaleX(-1); }
+@media (min-width: 1180px) { .side-books { display: block; } }
+</style>
+</head>
+<body>
+<div class="side-books left" aria-hidden="true"></div>
+<div class="side-books right" aria-hidden="true"></div>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Middle School Battle of the Books</h1>
+      <p class="muted small">Live classroom game</p>
+    </div>
+    <div class="row">
+      <div class="status" id="status" hidden></div>
+      <a class="chip tool" id="exit-link" href="index.html" style="text-decoration:none">Back to practice game</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice" id="notice" hidden role="alert"></div>
+
+    <!-- Choose role -->
+    <section id="v-start" class="card stack">
+      <div class="stack" style="gap:6px">
+        <h2>Play together, on separate devices</h2>
+        <p class="muted">The teacher hosts a game and shows the screen. Each team joins from a Chromebook or phone with a short code.</p>
+      </div>
+      <div class="modes" style="grid-template-columns: repeat(2, 1fr)">
+        <button class="mode" type="button" id="pick-host"><strong>Host a game</strong><span>Teacher: get a join code and run the questions.</span></button>
+        <button class="mode" type="button" id="pick-join"><strong>Join a game</strong><span>Team: enter the code from the teacher’s screen.</span></button>
+      </div>
+      <p class="muted small" id="setup-warning" hidden></p>
+    </section>
+
+    <!-- Team: join form -->
+    <section id="v-join" class="card stack" hidden>
+      <h2>Join a game</h2>
+      <div class="field"><label class="eyebrow" for="join-code">Game code</label><input type="text" id="join-code" class="code-input" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></div>
+      <div class="field"><label class="eyebrow" for="join-name">Team name</label><input type="text" id="join-name" maxlength="20" autocomplete="off" placeholder="Use a team name, not a real name"></div>
+      <div class="row between">
+        <button class="btn ghost" type="button" id="join-back">Back</button>
+        <button class="btn primary big" type="button" id="join-go">Join</button>
+      </div>
+    </section>
+
+    <!-- Host: lobby -->
+    <section id="v-lobby" class="card stack" hidden>
+      <div class="stack" style="gap:6px">
+        <span class="eyebrow">Teams join at this page with the code</span>
+        <div class="code-big" id="lobby-code" aria-live="polite">-----</div>
+        <p class="muted small" style="text-align:center" id="lobby-url"></p>
+      </div>
+      <div class="field"><span class="eyebrow">Teams joined</span><div class="team-chips" id="lobby-teams"><span class="muted">Waiting for teams…</span></div></div>
+      <div class="field">
+        <span class="eyebrow">How many questions?</span>
+        <div class="seg" id="count-picker" role="group" aria-label="Number of questions">
+          <button type="button" data-count="5" aria-pressed="false">5</button>
+          <button type="button" data-count="10" aria-pressed="true">10</button>
+          <button type="button" data-count="20" aria-pressed="false">20</button>
+          <button type="button" data-count="25" aria-pressed="false">25</button>
+          <button type="button" data-count="50" aria-pressed="false">50</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="eyebrow">Answer style</span>
+        <div class="seg" id="style-picker" role="group" aria-label="Answer style">
+          <button type="button" data-style="choice" aria-pressed="true">Multiple choice</button>
+          <button type="button" data-style="typed" aria-pressed="false">Type it in</button>
+        </div>
+      </div>
+      <p class="muted small">Every team answers every question at the same time. 1 point for the title and 1 for the author, 30 seconds per question.</p>
+      <div class="row between">
+        <button class="btn ghost" type="button" id="lobby-cancel">Cancel game</button>
+        <button class="btn primary big" type="button" id="lobby-start" disabled>Start game</button>
+      </div>
+    </section>
+
+    <!-- Host: question / reveal -->
+    <section id="v-host" class="card stack" hidden>
+      <div class="row between">
+        <span class="eyebrow" id="host-counter"></span>
+        <div id="host-timer-slot"></div>
+        <span class="eyebrow" id="host-code"></span>
+      </div>
+      <div class="progress"><div id="host-bar"></div></div>
+      <p class="question host-q" id="host-question"></p>
+      <div class="field" id="host-wait"><span class="eyebrow" id="host-answered"></span><div class="team-chips" id="host-chips"></div></div>
+      <div class="stack" id="host-reveal" hidden>
+        <div class="verdict ok"><div><span class="mark">Title:</span> <b id="rv-title"></b></div><div><span class="mark">Author:</span> <b id="rv-author"></b></div></div>
+        <div class="per-team" id="rv-teams"></div>
+      </div>
+      <div class="row between">
+        <button class="btn ghost" type="button" id="host-end">End game</button>
+        <div class="row">
+          <button class="btn" type="button" id="host-skip">Reveal answers now</button>
+          <button class="btn primary" type="button" id="host-next" hidden>Next question</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Host: final -->
+    <section id="v-final" class="card stack" hidden>
+      <div class="stack" style="gap:6px"><span class="eyebrow">Game over</span><h2 id="final-heading">Final scores</h2></div>
+      <div class="board" id="final-board"></div>
+      <div class="stack" id="final-missed-wrap" hidden>
+        <span class="eyebrow">Questions to review (fewer than half the teams got both right)</span>
+        <div class="missed" id="final-missed"></div>
+      </div>
+      <div class="row"><button class="btn primary big" type="button" id="final-again">Host a new game</button></div>
+    </section>
+
+    <!-- Team screens -->
+    <section id="v-team" class="card stack" hidden>
+      <div class="row between">
+        <span class="team-note" id="team-note"></span>
+        <div id="team-timer-slot"></div>
+        <span class="eyebrow" id="team-counter"></span>
+      </div>
+      <div id="team-body" class="stack"></div>
+    </section>
+  </main>
+
+  <footer>Question bank from Middle_BOB_Advisors Questions 2027.xlsx, rebuilt 2026-12-01. Please use team names, not students’ real names.</footer>
+</div>
+
+<script>
+const QUESTIONS = /*QUESTIONS_START*/[{"q":"In what book does the character say middle school is stressful and tries to keep a low profile?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book is someone reminded to enunciate before giving a speech?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book does a character take a picture alone at the Four Corners?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book does a mom think wearing a Buddha necklace is dangerous?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In which book did someone spend his daily spending allowance on bread sticks?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book do you learn Fanta is popular where the main character is visiting?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book does a group climb 674 stairs?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book does a character kiss someone on the ear as part of a tradition of dropping bread into a pot?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book do two characters talk about perms and bowl cuts?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book do characters have \"home-stay parents for the weekend\"?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In what book does someone share their favorite line from a poem, \"How lucky am I to have something that makes saying goodbye so hard\"?","title":"A First Time for Everything","author":"Dan Santat"},{"q":"In which book is a child renamed after crying for three days and three nights straight?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book do colorful birds fly right outside of a school's windows?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book do characters retrieve their horse from a pack of wild horses?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book does a character tell someone to find a taxi and leave if they don't return in two hours?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book is a pack of wild boars mistaken for soldiers?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book does a grandma pack a plant-cutting ax-knife for protection?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In this book, sewing is a welcome break from babysitting.","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book does a character's best friend give the advice that she must \"learn to be loud\" so that people will listen to her?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In which book does is a message from Eau Claire, Wisconsin received?","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book does the main character decide that home is not a place, but instead, \"Home is family?\"","title":"A Year Without Home","author":"V.T. Bidania"},{"q":"In what book does a character feel anxious every time she crosses the street or sees a car speed by?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book is it hard for a character to get out of bed, partly because her body is tired but also because her heart is tired?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a character like math class because it is where she feels in control, where everything makes sense, where there are reasons and solutions?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a group help and support by \"holding space for each other?\"","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a character receive a gift of a small rubber ball and a smooth stone in a pouch?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book are people compared to flowers, because no matter how beautiful they are and how much they are loved, they are \"not here to stay?\"","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a memory of a sharing a waffle bowl of ice cream with a friend and listeing to their favorite song bring happiness?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a character realize she has not been smiling?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does a hit and run initiate the conflict of the story?","title":"All the Blues in the Sky","author":"Renee Watson"},{"q":"In what book does the main character, after hearing his mother tell him to come inside, have this thought? “I will never be allowed outside again. Maybe never again as long as I live.”","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In which book was a young character saddened by the loss of trees? It meant a change of life from what had been known .","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book does the main character picture the Government to be “a very big, mean, fat person, two or three times as tall as an ordinary man”?","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In which book are we told about the Gold Family, the Bird Brain Family, the Sports Family and the Big Car Family?","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book did someone eagerly await the departure of 28 people?","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book does the main character ask? “What am I supposed to do? There’s nothing for me to do. Am I supposed to just sit in this room the rest of my life?”","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book did a locked screen door create panic?","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book does a character hear a be-be-be-beep and then a buzzzzz coming from a room down a hall?","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book is a farmer asked this? “Isn’t there some way to grow stuff inside during the winter? Like down in the basement, with special lights, lots of water and extra minerals.”","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In what book does a character talk to the main character? “I was too hard on you the other day. I just wanted to say – you’ve been a good friend. I’ll miss you.”","title":"Among the Hidden","author":"Margaret Peterson Haddix"},{"q":"In which book are math problems practiced during a phone call?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In which book do characters learn that basking sharks are the lambs of the sea and that they don't care about humans?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book is a house unofficially an historic landmark, but its up to its visitor to figure out why?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book is a partial tour of a grand residence, given to a “newbie” by a budding historian?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book is someone forced into the “charitable act” of showing a peer around the island despite not liking them?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In which book do the family rules include, \"Folks are always watching. Be smart, be a Watson\"?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book does a physically tired character find an “extra gear” on a bike ride when they learn the Obamas live in the neighboring town?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book do attendees arriving in separate pickup trucks, come to blows, with one receiving a bloody nose?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book were tire tracks by a bridge, a clue perhaps taken too lightly by police?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In which book is a house \"bequeathed\" to a family, which means it was given to them in a will?","title":"Blood in the Water","author":"Tiffany D. Jackson"},{"q":"In what book does a boy describe himself as a lousy enemy?","title":"Bystander","author":"James Preller"},{"q":"In which book did a character have a \"hundred-dollar smile he could turn on in an instant\"?","title":"Bystander","author":"James Preller"},{"q":"In which book does a character say, \"Okay, I got the message. I won't feed the stray dog. Thanks for the heads-up\"?","title":"Bystander","author":"James Preller"},{"q":"In what book does a character describe his father as a \"walking absence, a faint duplicate, a watered-down version of his former self\"?","title":"Bystander","author":"James Preller"},{"q":"In what book does a character describe behavior he sees as \"terrorism in jeans. It comes with a laugh and a loose-leaf binder.\"?","title":"Bystander","author":"James Preller"},{"q":"In what book is our main character relieved, for the 937th time in his life, that he was born a boy?","title":"Bystander","author":"James Preller"},{"q":"In which book was it was like flipping a switch on, a darkened room suddenly was filled with light. It was not about the money or the CD it was about the knowledge for a character?","title":"Bystander","author":"James Preller"},{"q":"In what book does the sight of fresh flowers at a gravesite give a character the chills?","title":"Bystander","author":"James Preller"},{"q":"In which book was \"a hole in his core, some basic absence of human sympathy\" the quality that made a particular character so scary?","title":"Bystander","author":"James Preller"},{"q":"In what book does a character put their hands deep into their pockets and call out, \"You're sweet you know that?\"","title":"Bystander","author":"James Preller"},{"q":"In what book is there felt a nearness and quickened of death and movement?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book is character called Fire Eye?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book does a character receive a small leather bag filled with corn pollen?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book is a necklace a sign of someone's approval?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book are there two lessons: one for new words, the other for reading?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book is a half-mast flag an important signal?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book does a rabbit cross a character's path believing something will change?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book is waiting more difficult than imagined?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book is a hoe, left foot, and hair meant to injury the enemy?","title":"Danny Blackfoot, Navajo Prisoner","author":"Tim Tingle"},{"q":"In what book are a character's mouth muscles weakening?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a character use something he calls \"offensive defense\"?","title":"Final Season","author":"Tim Green"},{"q":"In what book is a character described as tough as an old boot?","title":"Final Season","author":"Tim Green"},{"q":"In what book is a group told that they can't be afraid or mean because people are different from them?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a character's parents make him shave his head as a form of punishment and solidarity?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a character compare his dad to a majestic tree?","title":"Final Season","author":"Tim Green"},{"q":"In what book is a character nervous about someone else's brothers picking him up in their car?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a man know what to do when things go wrong in a game?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a character need a finger splint from a first aid kit?","title":"Final Season","author":"Tim Green"},{"q":"In what book does a character yell, \"Bring it, if you can get passed my girl\"?","title":"Final Season","author":"Tim Green"},{"q":"In what book does someone eat a burlap sack of sunflower seeds each week?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a character need to find a stream that runs uphill on a mountain?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a character get an extra carton of juice on his birthday?","title":"Holes","author":"Louis Sachar"},{"q":"In what book can a character break into a car, disconnect the alarm, and hotwire the engine, all in less than a minute?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a boat have the name Mary Lou written on the back?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a character tell the story of how he lost his stuffed animal giraffe at a playground?","title":"Holes","author":"Louis Sachar"},{"q":"In what book did a character's records fall through a hole in cyberspace?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a class learn about ratios by comparing the weight of the heaviest student with the lightest?","title":"Holes","author":"Louis Sachar"},{"q":"In which book did someone die laughing?","title":"Holes","author":"Louis Sachar"},{"q":"In what book are many of the characters called by nicknames they’ve created for each other?","title":"Holes","author":"Louis Sachar"},{"q":"In what book does a character enjoy \"cloud eating\"?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In which book is archipelago definied as \"a cluster of islands\"?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book would you find the following quote, \"But the words with the greatest power to create both havoc and marvels are these: 'I need your help'\"?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In which book is a building lowered thirty feet into place by twenty longmas?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In which book is a totally unprepared marine scientist reassured that \"adventurerers tend to smell. The great tales stank, I think, more than the historans give them credit for\"?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In which book is the Shadow Dancer a small white ship with billowing sails glowing against the evening sky, a neat foredeck, and six portholes?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book is the greatest riddle, \"What should you do with your one brief life?\"","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book is a character described as small, stubborn and breakable?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book is the power that protects the world being devoured?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book does a character put these words on a grave marker, \"With you so much is lost. We won't forget\"?","title":"Impossible Creatures","author":"Katherine Rundell"},{"q":"In what book does a white pickup truck slowing down, and stopping, driven by a cigarette smoking tough blond haired guy make a pedestrian freeze in fear?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book is the humiliating pain of being a coward addressed when someone says, you can’t live life as a coward because you’ll spend your life hiding, rather than living?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book is the phrase, “it wasn’t your secret to share,” significant throughout the book?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book do brothers look alike, so much so that when parents look at the younger one, he is sure they are disappointed that he is not the older one?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book does a brother tell his sibling to no longer be friends with a boy?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book does a friend say, \"I'll leave. I'll find a new hiding spot.\"?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book will a boy not acknowledge his crush because she’s “too tall” for him?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book are we described as all one soul, or even stars in the sky?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book does the dad not go in to work on his son's birthday?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book does a main character survive by catching fish, gathering berries, snaring rabbits all while hiding in a shack?","title":"King and the Dragonflies","author":"Kacen Callender"},{"q":"In what book does a character rally a crowd with a chant of \"Failure is impossible!\"?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book was someone told they needed to cut their hair and be called Bob?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book did someone ask, \"Is there anything you don't play?\" and get the answer, \"Dolls\"?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book does a woman write this advice to her younger self, \"Putting yourself out there is hard, but worth it. I don't think anyone who has ever spoken out, or stood up or had a brave moment, has regretted it.\"?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book do people run up against a \"glass ceiling\"?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book does football bring in immense amount of money for colleges?","title":"Let Me Play","author":"Karen Blumenthal"},{"q":"In what book did it matter how you checked your fingernails- either looking at your palm, fingers bent, versus looking at the back of your hands, fingers splayed?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book des a character realize he is practicing without a mask and is told that there are no masks in war?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book does a character carry a feed bag over their shoulder as they are climbing up a ratline?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book is it essential to reach Constantinople?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book did a character not want to give up the ship becaause it felt like her first real home since the Da's accident?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book does a Latin phrase mean, \"Let others wage war\"?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book does a character offer \"enemies\" two engines?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book are cilia the rudder for a ship?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book does a character use money for the first time to buy a newspaper?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book was a young man awoken in the night to have a lesson like “ Mozart “?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book did it say “Even bloody and bruised he had a certain sort of swagger?","title":"Leviathan","author":"Scott Westerfield"},{"q":"In what book is a character's default action during awkwardness or excitement to turn to stretching?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book is making a girl laugh feel \"like getting the invincible star in Super Mario Bros\" to another character?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book do characters learn about the tragic ending to binary stars - they burn each other?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In this book, a character describes another character's sweatshirt like wearing a hug.","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In which book is this advice given: if you don't want to hurt a boy's feelings, \"then definitely don't try to talk to him\"?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book does a character check out a library book that has a chapter titled \"You Are Too Fierce For This\"?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book do a mom and daughter have a conversation over sesame chicken and egg rolls?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In which book is the book All the Tea: Talking, Dating, and True Love found with a bookmark in it?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book is it observed that sometimes we're cruelest to the people we love the most?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In which book is a new cadence called \"Two-Faced\" played by the drumline?","title":"Not If You Break Up With Me First","author":"G.F. Miller"},{"q":"In what book is it said that oppressors fear the power of books and therefore books must be packed and shipped south to preserve them from destruction?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is a message of friendship, love, and concern sent out on a river?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is a quick-tongued, intelligent student discovered hiding in an abandoned attic, starved, filthy, and nearly mute?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is it said that the journey of healing is slow and invisible like a seed germinating beneath the soil, requiring nurturing, hope, and patience?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is it said that hearts meet in the sky; we can be assured that though we are separated from loved ones, we are all looking up at the same moon and stars, thinking of each other?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is the taste of an orange the taste of the soil and the sun it is grown in?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book to patrons of a city begin \"a rebellion of headgear\"?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book does a white robe, camel colored cloak, tasseled felt hat and kohl eye liner, serve as a disguise while taking the Metro across town to the basement?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book does someone try to make an abandoned cat stay at its original home, only to have it persistently follow them all the way home?","title":"Safiyyah's War","author":"Hibba Noor Khan"},{"q":"In what book is a character surprised when a presumed dead turtle comes back alive?","title":"Savvy","author":"Ingrid Law"},{"q":"In what book does a character say, \"We get born, and sometime later we die. And in between, we are happy and sad, we feel love and we feel fear, we eat and we sleep and we hurt like everyone else\"?","title":"Savvy","author":"Ingrid Law"},{"q":"In what book does a character want to grow up to be just like his daddy, but it's not the daddy most people assume?","title":"Savvy","author":"Ingrid Law"},{"q":"In what book is a character described as \"a big woman in a little woman's body\"?","title":"Savvy","author":"Ingrid Law"},{"q":"In this book friends are made that know about a family's extra-special know-how but liked them anyway?","title":"Savvy","author":"Ingrid Law"},{"q":"In this book, a girl thinks God listens to Miss Rosemary better than to herself.","title":"Savvy","author":"Ingrid Law"},{"q":"In this book, lightning strikes a tree and underground sprinklers come on like fountains at Grandma's funeral.","title":"Savvy","author":"Ingrid Law"},{"q":"In this book, the oldest brother has a knack for making the family's old station wagon run.","title":"Savvy","author":"Ingrid Law"},{"q":"In what book do a man's mother and girlfriend argue constantly and take turns cutting him down?","title":"Savvy","author":"Ingrid Law"},{"q":"In what book do you learn that \"you can never tell when a bad thing might make a good thing happen\"?","title":"Savvy","author":"Ingrid Law"},{"q":"In what book was a character a teenager before seeing a New England autumn?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In which book did summer school occur in a kitchen and kids learned their letters, how to read and write their names, and heard stories?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book does a character have second thoughts about the man who is courting her?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In this book there are seven different kinds of cake served at a wedding.","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book do people used Sabbath houses between church services?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book does the main character arrive unannounced to stay with the Matthew Wood's family?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book is a character described as, \". . . a very old woman with short-cropped white hair and faded, almost colorless eyes set deep in an incredibly wrinkled face with an odd-shaped scar on her forehead.\"","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In which book did dinner turn into an argument about recognizing a new governor appointed by the king?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book does a woman refuse safe refuge from mob until she has her cat?","title":"The Witch of Blackbird Pond","author":"Elizabeth Speare"},{"q":"In what book does the bully call the protagonist and her friend “fire station babies”?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book is there a Shabbat-to-do list?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book is it believed that women possess an innate wisdom?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book is a character told the hardest times can be the most fulfilling?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book is a character told she is part of the Tay-Sachs clan?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does the protagonist learn to pray with her feet?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does a character learn that 'spirit animal' isn't really a thing?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does the protagonist want to make fry bread with lox and smear?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does a character plan a secret trip to learn more about herself?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does a character get upset when her stepfather sings a baby song to her?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does a family keep the same rituals on Friday nights?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book does a character ask someone if they want a \"Hurts doughnut\"?","title":"Two Tribes","author":"Emily Bowen Cohen"},{"q":"In what book was someone nervous because of a note in their pocket?","title":"War Games","author":"Alan Gratz"},{"q":"In what book was the world record for the long jump set at 8.06 meters or almost twenty-six and a half feet?","title":"War Games","author":"Alan Gratz"},{"q":"In what book does 5th place mean number one loser?","title":"War Games","author":"Alan Gratz"},{"q":"In what book does a character agree to a risky plan in order to become rich?","title":"War Games","author":"Alan Gratz"},{"q":"In what book did a younger brother die of dust pneumonia?","title":"War Games","author":"Alan Gratz"},{"q":"In what book does a main character find a hidden lever concealed in a fireplace which leads to a secret room?","title":"War Games","author":"Alan Gratz"},{"q":"In what book was a country's constitution suspended?","title":"War Games","author":"Alan Gratz"},{"q":"In what book is an American athlete told she must deliberatly lose a gymnastics competition?","title":"War Games","author":"Alan Gratz"},{"q":"In what book is a main character amazed that a woman could be a successful director?","title":"War Games","author":"Alan Gratz"},{"q":"In what book do Europeans write down dates by day-month-year?","title":"War Games","author":"Alan Gratz"},{"q":"In what book does a man compare sharecropping to being enslaved?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book is a character's father not able to read, but he can?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book is a character's father a big, strong, unsmiling man?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In which book does a father train his son: \"Take care of the animals first, so they can take care of you\"?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book does a character say, \"Enough! Distractions can lead to accidents\"?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In which book is no one supposed to lay claim until noon on April 22nd?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book does a character realize that land is money and power too?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book does a character have a belt buckle with the letters CS inscribed in it?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book is a mouth organ/harmonica used to play a cheerful song while others sing a tune?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In what book is the secret of a man's death shared by relatives?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"},{"q":"In which book is a leather strap offerd to someone with a bulletwound?","title":"Will's Race for Home","author":"Jewell Parker Rhodes"}]/*QUESTIONS_END*/;
+const LIVE_CONFIG = {"url": "https://ykcgsxsmdwhlecgcldla.supabase.co", "anonKey": "sb_publishable_-t3vhRDu-BTglob1Zp4idg_pIhKIhBD"};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  const SLUG = 'middle-school';
+  const $ = id => document.getElementById(id);
+  const QMS = 30000;          // time per question
+  const GRACE = 1500;         // extra wait after the clock for late answers to arrive
+  const MAX_TEAMS = 12;
+  const COLORS = ['#6aa5f5', '#f06595', '#69db7c', '#b197fc', '#ffa94d', '#3bc9db', '#ffe066', '#ff8787'];
+
+  // ---------- Question bank and answer matching (same rules as the practice game) ----------
+  const TITLES = [...new Set(QUESTIONS.map(q => q.title))];
+  const AUTHORS = [...new Set(QUESTIONS.map(q => q.author))];
+  function randInt(n) {
+    if (window.crypto && crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / n) * n;
+      let x;
+      do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+      return x % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = randInt(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  // Random order, but a book never comes up again until at least 4 other books have been asked about.
+  function spreadOrder(count) {
+    const n = Math.min(count, QUESTIONS.length);
+    const gap = Math.min(4, TITLES.length - 1);
+    const pool = shuffle(QUESTIONS.map((_, i) => i));
+    const order = [], recent = [];
+    for (let k = 0; k < n; k++) {
+      let pick = pool.findIndex(i => !recent.includes(QUESTIONS[i].title));
+      if (pick < 0) pick = 0;
+      const i = pool.splice(pick, 1)[0];
+      order.push(i); recent.push(QUESTIONS[i].title);
+      if (recent.length > gap) recent.shift();
+    }
+    return order;
+  }
+  function newOrder(count) {
+    let past = [];
+    try { past = JSON.parse(localStorage.getItem('bob-past-sequences-' + SLUG) || '[]'); } catch (e) { past = []; }
+    let order, key, tries = 0;
+    do {
+      order = spreadOrder(count);
+      key = order.join(',');
+      tries++;
+    } while (past.includes(key) && tries < 25);
+    past.push(key);
+    if (past.length > 400) past = past.slice(-400);
+    try { localStorage.setItem('bob-past-sequences-' + SLUG, JSON.stringify(past)); } catch (e) { /* storage unavailable */ }
+    return order;
+  }
+  function pickOptions(correct, pool, n) {
+    const others = shuffle(pool.filter(v => v !== correct)).slice(0, n - 1);
+    return shuffle([correct, ...others]);
+  }
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/&/g, 'and').replace(/[’'"“”!?.,:;()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function stripThe(s) { return s.replace(/^(the|a|an) /, ''); }
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  function close(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    return levenshtein(a, b) <= Math.max(1, Math.floor(b.length * 0.2));
+  }
+  function titleMatches(input, title) {
+    const a = stripThe(norm(input));
+    if (!a) return false;
+    return close(a, stripThe(norm(title))) || close(a, stripThe(norm(title.split(':')[0])));
+  }
+  function authorMatches(input, author) {
+    const a = norm(input);
+    if (!a) return false;
+    const full = norm(author), parts = full.split(' '), last = parts[parts.length - 1];
+    if (a === full || a === last) return true;
+    if (levenshtein(a, full) <= 2) return true;
+    if (last.length >= 4 && levenshtein(a, last) <= 1) return true;
+    return a === parts.slice().reverse().join(' ');
+  }
+
+  // ---------- Small helpers ----------
+  const VIEWS = ['v-start', 'v-join', 'v-lobby', 'v-host', 'v-final', 'v-team'];
+  function show(id) { for (const v of VIEWS) $(v).hidden = v !== id; }
+  function notice(msg) { const n = $('notice'); n.textContent = msg || ''; n.hidden = !msg; }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pressGroup(container, attr, value) {
+    for (const b of container.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === String(value)));
+  }
+  function teamColor(i) { return COLORS[i % COLORS.length]; }
+  function chip(team, done) {
+    const c = el('span', 'team-chip' + (done ? ' done' : ''), team.name);
+    c.style.setProperty('--team', team.color);
+    return c;
+  }
+  function makeTimer() {
+    const wrap = el('div', 'timer');
+    wrap.setAttribute('role', 'timer');
+    wrap.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="19"/><circle class="ring" cx="22" cy="22" r="19"/></svg><span class="num">30</span>';
+    const ring = wrap.querySelector('.ring'), num = wrap.querySelector('.num');
+    return {
+      el: wrap,
+      set(ms) {
+        const left = Math.max(0, ms);
+        num.textContent = Math.ceil(left / 1000);
+        ring.style.strokeDashoffset = String(119.4 * (1 - Math.min(1, left / QMS)));
+        wrap.classList.toggle('urgent', left <= 10000 && left > 0);
+        wrap.classList.toggle('done', left <= 0);
+      }
+    };
+  }
+  function pointsFor(r) { return (r.tOk ? 1 : 0) + (r.aOk ? 1 : 0); }
+  function verdictBox(label, ok, correct, given) {
+    const d = el('div', 'verdict ' + (ok ? 'ok' : 'miss'));
+    const head = el('div'); head.append(el('span', 'mark', ok ? '✓' : '✗'), ` ${label}: ${ok ? 'correct' : 'not quite'}`);
+    d.append(head);
+    if (!ok) {
+      let line = `Correct answer: ${correct}`;
+      if (given && String(given).trim()) line += ` · You said: ${String(given).trim()}`;
+      d.append(el('div', 'small', line));
+    }
+    return d;
+  }
+
+  // ---------- Realtime connection (Supabase Realtime broadcast: no database tables needed) ----------
+  const configured = !!(LIVE_CONFIG && LIVE_CONFIG.url && LIVE_CONFIG.anonKey && window.supabase);
+  let client = null, channel = null;
+  function connect(code, onMessage, onStatus) {
+    if (!client) client = window.supabase.createClient(LIVE_CONFIG.url, LIVE_CONFIG.anonKey, { realtime: { params: { eventsPerSecond: 10 } } });
+    channel = client.channel('bob-' + SLUG + '-' + code, { config: { broadcast: { self: false } } });
+    channel.on('broadcast', { event: 'm' }, ({ payload }) => { try { onMessage(payload); } catch (e) { console.error(e); } });
+    channel.subscribe(onStatus);
+  }
+  function send(payload) { if (channel) channel.send({ type: 'broadcast', event: 'm', payload }); }
+  function disconnect() { if (channel && client) { client.removeChannel(channel); } channel = null; }
+  function makeCode() {
+    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let c = ''; for (let i = 0; i < 5; i++) c += letters[randInt(letters.length)];
+    return c;
+  }
+
+  // =====================================================================
+  // HOST
+  // =====================================================================
+  const H = { code: null, teams: [], settings: { count: 10, style: 'choice' }, phase: 'lobby', order: [], qi: 0, q: null, opts: null, answers: {}, endsAt: 0, reveal: null, results: [], tick: null, beat: null };
+  const hostTimer = makeTimer();
+
+  function hostState() {
+    const m = {
+      t: 'state', code: H.code, phase: H.phase, style: H.settings.style,
+      teams: H.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, done: !!H.answers[t.id] }))
+    };
+    if (H.phase === 'question') {
+      m.q = { qi: H.qi, total: H.order.length, text: H.q.q, titleOpts: H.opts && H.opts.title, authorOpts: H.opts && H.opts.author, remaining: Math.max(0, H.endsAt - Date.now()) };
+    } else if (H.phase === 'reveal') {
+      m.q = { qi: H.qi, total: H.order.length, text: H.q.q };
+      m.reveal = H.reveal;
+    }
+    return m;
+  }
+  function broadcast() { send(hostState()); }
+
+  function startHosting() {
+    notice('');
+    H.code = makeCode(); H.teams = []; H.phase = 'lobby'; H.results = []; H.answers = {};
+    $('lobby-code').textContent = '·····';
+    $('lobby-start').disabled = true;
+    renderLobbyTeams();
+    show('v-lobby');
+    connect(H.code, hostMessage, status => {
+      if (status === 'SUBSCRIBED') {
+        $('lobby-code').textContent = H.code;
+        $('lobby-url').textContent = 'Students open ' + location.href.split('#')[0].split('?')[0] + ' and choose “Join a game”.';
+        clearInterval(H.beat);
+        H.beat = setInterval(broadcast, 4000); // heartbeat so devices that missed a message catch up
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        notice('Could not connect to the game server. Check the internet connection (and that the school filter allows supabase.co), then try again.');
+      }
+    });
+  }
+  function hostMessage(p) {
+    if (!p || typeof p !== 'object') return;
+    if (p.t === 'join') {
+      let team = H.teams.find(t => t.id === p.id);
+      if (!team && H.phase === 'lobby' && H.teams.length < MAX_TEAMS) {
+        let name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Team';
+        const base = name; let n = 2;
+        while (H.teams.some(t => t.name.toLowerCase() === name.toLowerCase())) name = `${base} ${n++}`;
+        team = { id: String(p.id).slice(0, 40), name, color: teamColor(H.teams.length), score: 0 };
+        H.teams.push(team);
+        renderLobbyTeams();
+      }
+      broadcast();
+    } else if (p.t === 'hello') {
+      broadcast();
+    } else if (p.t === 'answer') {
+      if (H.phase !== 'question' || p.qi !== H.qi || H.answers[p.id] || !H.teams.some(t => t.id === p.id)) return;
+      H.answers[p.id] = { title: String(p.title || '').slice(0, 200), author: String(p.author || '').slice(0, 200) };
+      renderHostQuestion();
+      if (H.teams.every(t => H.answers[t.id])) reveal();
+      else broadcast();
+    }
+  }
+  function renderLobbyTeams() {
+    const box = $('lobby-teams'); box.innerHTML = '';
+    if (!H.teams.length) box.append(el('span', 'muted', 'Waiting for teams…'));
+    for (const t of H.teams) box.append(chip(t, false));
+    $('lobby-start').disabled = H.teams.length < 1 || !H.code;
+  }
+  function startGame() {
+    if (!H.teams.length) return;
+    H.order = newOrder(H.settings.count);
+    H.qi = 0; H.results = [];
+    for (const t of H.teams) t.score = 0;
+    askQuestion();
+    clearInterval(H.tick);
+    H.tick = setInterval(hostTick, 250);
+  }
+  function askQuestion() {
+    H.q = QUESTIONS[H.order[H.qi]];
+    H.opts = H.settings.style === 'choice'
+      ? { title: pickOptions(H.q.title, TITLES, Math.min(4, TITLES.length)), author: pickOptions(H.q.author, AUTHORS, Math.min(4, AUTHORS.length)) }
+      : null;
+    H.answers = {}; H.reveal = null; H.phase = 'question'; H.endsAt = Date.now() + QMS;
+    broadcast(); renderHostQuestion();
+  }
+  function hostTick() {
+    if (H.phase !== 'question') return;
+    const left = H.endsAt - Date.now();
+    hostTimer.set(left);
+    if (left <= -GRACE) reveal();
+  }
+  function reveal() {
+    if (H.phase !== 'question') return;
+    const q = H.q, per = {};
+    for (const t of H.teams) {
+      const a = H.answers[t.id] || { title: '', author: '' };
+      const choice = H.settings.style === 'choice';
+      const tOk = choice ? a.title === q.title : titleMatches(a.title, q.title);
+      const aOk = choice ? a.author === q.author : authorMatches(a.author, q.author);
+      per[t.id] = { tOk, aOk, tGiven: a.title, aGiven: a.author, none: !H.answers[t.id] };
+      t.score += (tOk ? 1 : 0) + (aOk ? 1 : 0);
+    }
+    H.reveal = { title: q.title, author: q.author, per };
+    H.results.push({ q, per });
+    H.phase = 'reveal';
+    broadcast(); renderHostQuestion();
+  }
+  function nextQuestion() {
+    if (H.phase !== 'reveal') return;
+    if (H.qi + 1 >= H.order.length) return finishGame();
+    H.qi++; askQuestion();
+  }
+  function finishGame() {
+    clearInterval(H.tick);
+    H.phase = 'end';
+    broadcast();
+    renderFinal();
+  }
+  function renderHostQuestion() {
+    show('v-host');
+    const n = H.order.length;
+    $('host-counter').textContent = `Question ${H.qi + 1} of ${n}`;
+    $('host-code').textContent = `Code ${H.code}`;
+    $('host-bar').style.width = `${((H.qi + (H.phase === 'reveal' ? 1 : 0)) / n) * 100}%`;
+    $('host-question').textContent = H.q.q;
+    const slot = $('host-timer-slot');
+    if (!slot.contains(hostTimer.el)) slot.append(hostTimer.el);
+    const questionPhase = H.phase === 'question';
+    $('host-wait').hidden = !questionPhase;
+    $('host-reveal').hidden = questionPhase;
+    $('host-skip').hidden = !questionPhase;
+    $('host-next').hidden = questionPhase;
+    hostTimer.el.hidden = !questionPhase;
+    if (questionPhase) {
+      const done = H.teams.filter(t => H.answers[t.id]).length;
+      $('host-answered').textContent = `${done} of ${H.teams.length} teams have answered`;
+      const box = $('host-chips'); box.innerHTML = '';
+      for (const t of H.teams) box.append(chip(t, !!H.answers[t.id]));
+      hostTimer.set(H.endsAt - Date.now());
+    } else {
+      $('rv-title').textContent = H.reveal.title;
+      $('rv-author').textContent = H.reveal.author;
+      const list = $('rv-teams'); list.innerHTML = '';
+      const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
+      for (const t of ranked) {
+        const r = H.reveal.per[t.id];
+        const row = el('div', 'board-row');
+        const dot = el('span', 'dot'); row.style.setProperty('--team', t.color);
+        const label = el('span', null, t.name);
+        const detail = el('small', null, r.none ? 'no answer' : `title ${r.tOk ? '✓' : '✗'} · author ${r.aOk ? '✓' : '✗'}`);
+        label.append(detail);
+        row.append(dot, label, el('b', null, String(t.score)));
+        list.append(row);
+      }
+      $('host-next').textContent = H.qi + 1 >= H.order.length ? 'See final scores' : 'Next question';
+      $('host-next').focus();
+    }
+  }
+  function renderFinal() {
+    show('v-final');
+    const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
+    const top = ranked.length ? ranked[0].score : 0;
+    const box = $('final-board'); box.innerHTML = '';
+    for (const t of ranked) {
+      const row = el('div', 'board-row' + (t.score === top && top > 0 ? ' winner' : ''));
+      row.style.setProperty('--team', t.color);
+      row.append(el('span', 'dot'), el('span', null, t.name + (t.score === top && top > 0 ? ' 🏆' : '')), el('b', null, `${t.score} / ${H.results.length * 2}`));
+      box.append(row);
+    }
+    const missed = H.results.filter(r => {
+      const teams = Object.values(r.per);
+      return teams.filter(x => x.tOk && x.aOk).length * 2 < teams.length;
+    });
+    $('final-missed-wrap').hidden = !missed.length;
+    const list = $('final-missed'); list.innerHTML = '';
+    for (const r of missed) {
+      const item = el('div', 'missed-item');
+      item.append(el('div', 'q', r.q.q), el('div', 'small', `Title: ${r.q.title} · Author: ${r.q.author}`));
+      list.append(item);
+    }
+  }
+  function endHosting() {
+    clearInterval(H.tick); clearInterval(H.beat);
+    if (channel && H.phase !== 'end') { H.phase = 'end'; broadcast(); }
+    disconnect();
+    location.reload();
+  }
+
+  // =====================================================================
+  // TEAM
+  // =====================================================================
+  const T = { id: null, name: '', code: '', state: null, view: null, endsAt: 0, submitted: false, sentAt: 0, picks: {}, autoSent: false, joinTimer: null, tick: null };
+  const teamTimer = makeTimer();
+
+  function teamId() {
+    let id = null;
+    try { id = sessionStorage.getItem('bob-live-id'); } catch (e) { /* ignore */ }
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+      try { sessionStorage.setItem('bob-live-id', id); } catch (e) { /* ignore */ }
+    }
+    return id;
+  }
+  function joinGame() {
+    const code = $('join-code').value.trim().toUpperCase();
+    const name = $('join-name').value.replace(/\s+/g, ' ').trim();
+    if (code.length !== 5) return notice('Enter the 5-letter code shown on the teacher’s screen.');
+    if (!name) return notice('Enter a team name.');
+    notice('');
+    T.id = teamId(); T.name = name; T.code = code; T.state = null; T.view = null;
+    try { sessionStorage.setItem('bob-live-join', JSON.stringify({ code, name })); } catch (e) { /* ignore */ }
+    $('join-go').disabled = true;
+    connect(code, teamMessage, status => {
+      if (status === 'SUBSCRIBED') {
+        let tries = 0;
+        clearInterval(T.joinTimer);
+        send({ t: 'join', id: T.id, name: T.name });
+        T.joinTimer = setInterval(() => {
+          if (T.state) return clearInterval(T.joinTimer);
+          if (++tries >= 4) {
+            clearInterval(T.joinTimer);
+            disconnect();
+            $('join-go').disabled = false;
+            notice('No game found with that code. Check the code and ask your teacher if the game is open.');
+            return;
+          }
+          send({ t: 'join', id: T.id, name: T.name });
+        }, 2500);
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        $('join-go').disabled = false;
+        notice('Could not connect. Check the internet connection and try again.');
+      }
+    });
+  }
+  function teamMessage(p) {
+    if (!p || p.t !== 'state' || p.code !== T.code) return;
+    T.state = p;
+    renderTeam();
+  }
+  function submitAnswer() {
+    if (T.submitted || !T.state || T.state.phase !== 'question') return;
+    const q = T.state.q;
+    let title, author;
+    if (T.state.style === 'choice') { title = T.picks.title || ''; author = T.picks.author || ''; }
+    else { title = $('team-title-input').value; author = $('team-author-input').value; }
+    T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, title, author };
+    send({ t: 'answer', id: T.id, qi: q.qi, title, author });
+    lockAnswerUI();
+  }
+  function lockAnswerUI() {
+    for (const b of $('team-body').querySelectorAll('button.opt, input, #team-lock')) b.disabled = true;
+    const w = $('team-waiting'); if (w) w.hidden = false;
+  }
+  function teamTick() {
+    if (!T.state || T.state.phase !== 'question') return;
+    const left = T.endsAt - Date.now();
+    teamTimer.set(left);
+    if (left <= 0 && !T.submitted && !T.autoSent) { T.autoSent = true; submitAnswer(); } // the clock ran out: send what is selected
+  }
+  function buildQuestionUI(s) {
+    const body = $('team-body'); body.innerHTML = '';
+    T.picks = {}; T.autoSent = false; T.submitted = false;
+    body.append(el('p', 'question', s.q.text));
+    const answers = el('div', 'answers');
+    for (const kind of ['title', 'author']) {
+      const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', kind === 'title' ? 'Title' : 'Author'));
+      if (s.style === 'choice') {
+        const grid = el('div', 'options');
+        for (const o of (kind === 'title' ? s.q.titleOpts : s.q.authorOpts) || []) {
+          const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => {
+            if (T.submitted) return;
+            T.picks[kind] = o;
+            for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
+            $('team-lock').disabled = !(T.picks.title && T.picks.author);
+          });
+          grid.append(b);
+        }
+        group.append(grid);
+      } else {
+        const input = el('input'); input.type = 'text'; input.id = `team-${kind}-input`; input.autocomplete = 'off'; input.spellcheck = false;
+        input.placeholder = kind === 'title' ? 'Type the book title' : 'Type the author (last name is fine)';
+        input.setAttribute('aria-label', kind === 'title' ? 'Title answer' : 'Author answer');
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (kind === 'title') $('team-author-input').focus(); else submitAnswer(); } });
+        group.append(input);
+      }
+      answers.append(group);
+    }
+    body.append(answers);
+    const lock = el('button', 'btn primary big', 'Lock in answer'); lock.type = 'button'; lock.id = 'team-lock';
+    lock.disabled = s.style === 'choice';
+    lock.addEventListener('click', submitAnswer);
+    body.append(lock);
+    const waiting = el('p', 'muted', 'Answer locked in. Waiting for the other teams…'); waiting.id = 'team-waiting'; waiting.hidden = true;
+    body.append(waiting);
+    if (s.style !== 'choice') $('team-title-input').focus();
+  }
+  function renderTeam() {
+    const s = T.state;
+    const me = s.teams.find(t => t.id === T.id);
+    show('v-team'); notice('');
+    if (!me) {
+      T.view = 'locked'; clearInterval(T.tick);
+      $('team-note').textContent = ''; $('team-counter').textContent = ''; $('team-timer-slot').innerHTML = '';
+      const body = $('team-body'); body.innerHTML = '';
+      const w = el('div', 'wait'); w.append(el('p', 'big-text', 'This game has already started'), el('p', 'muted', 'Ask your teacher to host a new game, then join again with the new code.'));
+      body.append(w);
+      return;
+    }
+    const note = $('team-note'); note.innerHTML = ''; note.style.setProperty('--team', me.color);
+    note.append(el('span', 'dot'), document.createTextNode(`${me.name} · ${me.score} pts`));
+    const body = $('team-body');
+    if (s.phase === 'lobby') {
+      if (T.view !== 'lobby') {
+        T.view = 'lobby'; clearInterval(T.tick); $('team-timer-slot').innerHTML = ''; $('team-counter').textContent = '';
+      }
+      body.innerHTML = '';
+      const w = el('div', 'wait'); w.append(el('p', 'big-text', 'You’re in!'), el('p', 'muted', 'Waiting for the teacher to start the game.'));
+      const chips = el('div', 'team-chips'); chips.style.justifyContent = 'center';
+      for (const t of s.teams) chips.append(chip(t, t.id === T.id));
+      w.append(chips); body.append(w);
+    } else if (s.phase === 'question') {
+      const key = 'q' + s.q.qi;
+      $('team-counter').textContent = `Question ${s.q.qi + 1} of ${s.q.total}`;
+      const slot = $('team-timer-slot'); if (!slot.contains(teamTimer.el)) slot.append(teamTimer.el);
+      const endsAt = Date.now() + s.q.remaining;
+      if (T.view !== key) {
+        T.view = key; T.endsAt = endsAt; buildQuestionUI(s);
+        if (me.done) { T.submitted = true; lockAnswerUI(); } // rejoined after the answer was already counted
+        clearInterval(T.tick); T.tick = setInterval(teamTick, 200);
+      } else if (Math.abs(endsAt - T.endsAt) > 1500) {
+        T.endsAt = endsAt; // resync if this device's clock drifted
+      }
+      if (T.submitted && !me.done && T.last && Date.now() - T.sentAt > 2500) { // answer may have been lost: resend
+        T.sentAt = Date.now(); send({ t: 'answer', id: T.id, qi: T.last.qi, title: T.last.title, author: T.last.author });
+      }
+      teamTick();
+    } else if (s.phase === 'reveal') {
+      const key = 'r' + s.q.qi;
+      if (T.view === key) return;
+      T.view = key; clearInterval(T.tick);
+      $('team-timer-slot').innerHTML = '';
+      $('team-counter').textContent = `Question ${s.q.qi + 1} of ${s.q.total}`;
+      const r = s.reveal.per[T.id] || { tOk: false, aOk: false, none: true };
+      body.innerHTML = '';
+      body.append(el('p', 'question', s.q.text));
+      if (r.none) body.append(el('p', 'points', 'No answer was received in time.'));
+      body.append(verdictBox('Title', r.tOk, s.reveal.title, r.tGiven), verdictBox('Author', r.aOk, s.reveal.author, r.aGiven));
+      const pts = pointsFor(r);
+      body.append(el('p', 'points', `+${pts} point${pts === 1 ? '' : 's'}`));
+      body.append(standings(s));
+      body.append(el('p', 'muted', 'Waiting for the teacher to continue…'));
+    } else if (s.phase === 'end') {
+      if (T.view === 'end') return;
+      T.view = 'end'; clearInterval(T.tick);
+      $('team-timer-slot').innerHTML = ''; $('team-counter').textContent = '';
+      body.innerHTML = '';
+      body.append(el('h2', null, 'Game over'), standings(s));
+      const again = el('button', 'btn primary big', 'Leave game'); again.type = 'button';
+      again.addEventListener('click', () => { try { sessionStorage.removeItem('bob-live-join'); } catch (e) { /* ignore */ } disconnect(); location.reload(); });
+      body.append(again);
+    }
+  }
+  function standings(s) {
+    const box = el('div', 'board');
+    const ranked = s.teams.slice().sort((a, b) => b.score - a.score);
+    const top = ranked.length ? ranked[0].score : 0;
+    for (const t of ranked) {
+      const row = el('div', 'board-row' + (t.score === top && top > 0 ? ' winner' : ''));
+      row.style.setProperty('--team', t.color);
+      row.append(el('span', 'dot'), el('span', null, t.name + (t.id === T.id ? ' (you)' : '')), el('b', null, String(t.score)));
+      box.append(row);
+    }
+    return box;
+  }
+
+  // =====================================================================
+  // Wiring
+  // =====================================================================
+  if (!configured) {
+    $('setup-warning').hidden = false;
+    $('setup-warning').textContent = LIVE_CONFIG && LIVE_CONFIG.url
+      ? 'The game server library did not load. Check the internet connection and the school web filter, then reload.'
+      : 'Live games are not switched on yet: the Supabase connection details have not been added to this site.';
+    $('pick-host').disabled = true; $('pick-join').disabled = true;
+  }
+  $('pick-host').addEventListener('click', startHosting);
+  $('pick-join').addEventListener('click', () => { notice(''); show('v-join'); $('join-code').focus(); });
+  $('join-back').addEventListener('click', () => { notice(''); show('v-start'); });
+  $('join-go').addEventListener('click', joinGame);
+  for (const id of ['join-code', 'join-name']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(); });
+  $('count-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-count]'); if (!b) return;
+    H.settings.count = Number(b.dataset.count); pressGroup($('count-picker'), 'count', H.settings.count);
+  });
+  $('style-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-style]'); if (!b) return;
+    H.settings.style = b.dataset.style; pressGroup($('style-picker'), 'style', H.settings.style);
+  });
+  $('lobby-start').addEventListener('click', startGame);
+  $('lobby-cancel').addEventListener('click', endHosting);
+  $('host-skip').addEventListener('click', reveal);
+  $('host-next').addEventListener('click', nextQuestion);
+  $('host-end').addEventListener('click', () => { if (confirm('End the game now and show the final scores?')) finishGame(); });
+  $('final-again').addEventListener('click', endHosting);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && H.phase === 'reveal' && !$('v-host').hidden && document.activeElement === document.body) nextQuestion();
+  });
+
+  // Rejoin automatically after a page refresh during a game.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('bob-live-join') || 'null');
+    if (configured && saved && saved.code && saved.name) {
+      $('join-code').value = saved.code; $('join-name').value = saved.name;
+      show('v-join'); joinGame();
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
+</body>
+</html>
