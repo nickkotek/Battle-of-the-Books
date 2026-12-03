@@ -669,11 +669,18 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
   function submitAnswer() {
     if (T.submitted || !T.state || T.state.phase !== 'question') return;
     const q = T.state.q;
-    let title, author;
-    if (T.state.style === 'choice') { title = T.picks.title || ''; author = T.picks.author || ''; }
-    else { title = $('team-title-input').value; author = $('team-author-input').value; }
-    T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, title, author };
-    send({ t: 'answer', id: T.id, qi: q.qi, title, author });
+    if (T.state.gameType === 'matching') {
+      const match = T.picks.match || '';
+      if (!match) return;
+      T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, match };
+      send({ t: 'answer', id: T.id, qi: q.qi, match });
+    } else {
+      let title, author;
+      if (T.state.style === 'choice') { title = T.picks.title || ''; author = T.picks.author || ''; }
+      else { title = $('team-title-input').value; author = $('team-author-input').value; }
+      T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, title, author };
+      send({ t: 'answer', id: T.id, qi: q.qi, title, author });
+    }
     lockAnswerUI();
   }
   function lockAnswerUI() {
@@ -690,39 +697,58 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
     const body = $('team-body'); body.innerHTML = '';
     T.picks = {}; T.autoSent = false; T.submitted = false;
     body.append(el('p', 'question', s.q.text));
-    const answers = el('div', 'answers');
-    for (const kind of ['title', 'author']) {
-      const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', kind === 'title' ? 'Title' : 'Author'));
-      if (s.style === 'choice') {
-        const grid = el('div', 'options');
-        for (const o of (kind === 'title' ? s.q.titleOpts : s.q.authorOpts) || []) {
-          const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-          b.addEventListener('click', () => {
-            if (T.submitted) return;
-            T.picks[kind] = o;
-            for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
-            $('team-lock').disabled = !(T.picks.title && T.picks.author);
-          });
-          grid.append(b);
-        }
-        group.append(grid);
-      } else {
-        const input = el('input'); input.type = 'text'; input.id = `team-${kind}-input`; input.autocomplete = 'off'; input.spellcheck = false;
-        input.placeholder = kind === 'title' ? 'Type the book title' : 'Type the author (last name is fine)';
-        input.setAttribute('aria-label', kind === 'title' ? 'Title answer' : 'Author answer');
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (kind === 'title') $('team-author-input').focus(); else submitAnswer(); } });
-        group.append(input);
+
+    if (s.gameType === 'matching') {
+      const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', s.q.isTitle ? 'Author' : 'Title'));
+      const grid = el('div', 'options');
+      for (const o of s.q.opts || []) {
+        const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          if (T.submitted) return;
+          T.picks.match = o;
+          for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
+          $('team-lock').disabled = !T.picks.match;
+        });
+        grid.append(b);
       }
-      answers.append(group);
+      group.append(grid);
+      body.append(group);
+    } else {
+      const answers = el('div', 'answers');
+      for (const kind of ['title', 'author']) {
+        const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', kind === 'title' ? 'Title' : 'Author'));
+        if (s.style === 'choice') {
+          const grid = el('div', 'options');
+          for (const o of (kind === 'title' ? s.q.titleOpts : s.q.authorOpts) || []) {
+            const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', () => {
+              if (T.submitted) return;
+              T.picks[kind] = o;
+              for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
+              $('team-lock').disabled = !(T.picks.title && T.picks.author);
+            });
+            grid.append(b);
+          }
+          group.append(grid);
+        } else {
+          const input = el('input'); input.type = 'text'; input.id = `team-${kind}-input`; input.autocomplete = 'off'; input.spellcheck = false;
+          input.placeholder = kind === 'title' ? 'Type the book title' : 'Type the author (last name is fine)';
+          input.setAttribute('aria-label', kind === 'title' ? 'Title answer' : 'Author answer');
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (kind === 'title') $('team-author-input').focus(); else submitAnswer(); } });
+          group.append(input);
+        }
+        answers.append(group);
+      }
+      body.append(answers);
     }
-    body.append(answers);
+
     const lock = el('button', 'btn primary big', 'Lock in answer'); lock.type = 'button'; lock.id = 'team-lock';
-    lock.disabled = s.style === 'choice';
+    lock.disabled = s.gameType === 'matching' ? !T.picks.match : s.style === 'choice';
     lock.addEventListener('click', submitAnswer);
     body.append(lock);
     const waiting = el('p', 'muted', 'Answer locked in. Waiting for the other teams…'); waiting.id = 'team-waiting'; waiting.hidden = true;
     body.append(waiting);
-    if (s.style !== 'choice') $('team-title-input').focus();
+    if (s.style !== 'choice' && s.gameType !== 'matching') $('team-title-input').focus();
   }
   function renderTeam() {
     const s = T.state;

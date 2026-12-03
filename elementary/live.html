@@ -580,19 +580,54 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
   // =====================================================================
   // HOST
   // =====================================================================
-  const H = { code: null, teams: [], settings: { count: 10, style: 'choice' }, phase: 'lobby', order: [], qi: 0, q: null, opts: null, answers: {}, endsAt: 0, reveal: null, results: [], tick: null, beat: null };
+  const H = { code: null, teams: [], settings: { count: 10, style: 'choice', gameType: 'regular' }, phase: 'lobby', order: [], qi: 0, q: null, opts: null, answers: {}, endsAt: 0, reveal: null, results: [], tick: null, beat: null };
   const hostTimer = makeTimer();
+
+  // Game type picker and count/style visibility
+  function updateLobbyUI() {
+    const isMatching = H.settings.gameType === 'matching';
+    $('count-field').hidden = isMatching;
+    $('style-field').hidden = isMatching;
+  }
+
+  $('game-type-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gametype]'); if (!b) return;
+    H.settings.gameType = b.dataset.gametype;
+    pressGroup($('game-type-picker'), 'gametype', H.settings.gameType);
+    updateLobbyUI();
+  });
+  $('count-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-count]'); if (!b) return;
+    H.settings.count = Number(b.dataset.count);
+    pressGroup($('count-picker'), 'count', H.settings.count);
+  });
+  $('style-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-style]'); if (!b) return;
+    H.settings.style = b.dataset.style;
+    pressGroup($('style-picker'), 'style', H.settings.style);
+  });
 
   function hostState() {
     const m = {
-      t: 'state', code: H.code, phase: H.phase, style: H.settings.style,
+      t: 'state', code: H.code, phase: H.phase, style: H.settings.style, gameType: H.settings.gameType,
       teams: H.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, done: !!H.answers[t.id] }))
     };
     if (H.phase === 'question') {
-      m.q = { qi: H.qi, total: H.order.length, text: H.q.q, titleOpts: H.opts && H.opts.title, authorOpts: H.opts && H.opts.author, remaining: Math.max(0, H.endsAt - Date.now()) };
+      if (H.settings.gameType === 'matching') {
+        const q = H.q;
+        const prompt = q.isTitle ? `Which book is "${q.title}"?` : `Who wrote this?`;
+        m.q = { qi: H.qi, total: H.order.length, text: prompt, opts: H.opts, isTitle: q.isTitle, remaining: Math.max(0, H.endsAt - Date.now()) };
+      } else {
+        m.q = { qi: H.qi, total: H.order.length, text: H.q.q, titleOpts: H.opts && H.opts.title, authorOpts: H.opts && H.opts.author, remaining: Math.max(0, H.endsAt - Date.now()) };
+      }
     } else if (H.phase === 'reveal') {
       m.q = { qi: H.qi, total: H.order.length, text: H.q.q };
-      m.reveal = H.reveal;
+      if (H.settings.gameType === 'matching') {
+        const q = H.q;
+        m.reveal = { correct: q.isTitle ? q.author : q.title, per: H.reveal.per, isTitle: q.isTitle };
+      } else {
+        m.reveal = H.reveal;
+      }
     }
     return m;
   }
@@ -633,7 +668,11 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
       broadcast();
     } else if (p.t === 'answer') {
       if (H.phase !== 'question' || p.qi !== H.qi || H.answers[p.id] || !H.teams.some(t => t.id === p.id)) return;
-      H.answers[p.id] = { title: String(p.title || '').slice(0, 200), author: String(p.author || '').slice(0, 200) };
+      if (H.settings.gameType === 'matching') {
+        H.answers[p.id] = String(p.match || '').slice(0, 200);
+      } else {
+        H.answers[p.id] = { title: String(p.title || '').slice(0, 200), author: String(p.author || '').slice(0, 200) };
+      }
       renderHostQuestion();
       if (H.teams.every(t => H.answers[t.id])) reveal();
       else broadcast();
@@ -647,7 +686,11 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
   }
   function startGame() {
     if (!H.teams.length) return;
-    H.order = newOrder(H.settings.count);
+    if (H.settings.gameType === 'matching') {
+      H.order = generateMatchingQuestions(MATCHING.length);
+    } else {
+      H.order = newOrder(H.settings.count);
+    }
     H.qi = 0; H.results = [];
     for (const t of H.teams) t.score = 0;
     askQuestion();
@@ -655,10 +698,15 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
     H.tick = setInterval(hostTick, 250);
   }
   function askQuestion() {
-    H.q = QUESTIONS[H.order[H.qi]];
-    H.opts = H.settings.style === 'choice'
-      ? { title: pickOptions(H.q.title, TITLES, Math.min(4, TITLES.length)), author: pickOptions(H.q.author, AUTHORS, Math.min(4, AUTHORS.length)) }
-      : null;
+    if (H.settings.gameType === 'matching') {
+      H.q = H.order[H.qi];
+      H.opts = pickMatchingOptions(H.q);
+    } else {
+      H.q = QUESTIONS[H.order[H.qi]];
+      H.opts = H.settings.style === 'choice'
+        ? { title: pickOptions(H.q.title, TITLES, Math.min(4, TITLES.length)), author: pickOptions(H.q.author, AUTHORS, Math.min(4, AUTHORS.length)) }
+        : null;
+    }
     H.answers = {}; H.reveal = null; H.phase = 'question'; H.endsAt = Date.now() + QMS;
     broadcast(); renderHostQuestion();
   }
@@ -671,15 +719,26 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
   function reveal() {
     if (H.phase !== 'question') return;
     const q = H.q, per = {};
-    for (const t of H.teams) {
-      const a = H.answers[t.id] || { title: '', author: '' };
-      const choice = H.settings.style === 'choice';
-      const tOk = choice ? a.title === q.title : titleMatches(a.title, q.title);
-      const aOk = choice ? a.author === q.author : authorMatches(a.author, q.author);
-      per[t.id] = { tOk, aOk, tGiven: a.title, aGiven: a.author, none: !H.answers[t.id] };
-      t.score += (tOk ? 1 : 0) + (aOk ? 1 : 0);
+    if (H.settings.gameType === 'matching') {
+      const correct = q.isTitle ? q.author : q.title;
+      for (const t of H.teams) {
+        const given = H.answers[t.id] || '';
+        const isCorrect = given === correct;
+        per[t.id] = { isCorrect, given, none: !H.answers[t.id] };
+        t.score += isCorrect ? 1 : 0;
+      }
+      H.reveal = { correct, per };
+    } else {
+      for (const t of H.teams) {
+        const a = H.answers[t.id] || { title: '', author: '' };
+        const choice = H.settings.style === 'choice';
+        const tOk = choice ? a.title === q.title : titleMatches(a.title, q.title);
+        const aOk = choice ? a.author === q.author : authorMatches(a.author, q.author);
+        per[t.id] = { tOk, aOk, tGiven: a.title, aGiven: a.author, none: !H.answers[t.id] };
+        t.score += (tOk ? 1 : 0) + (aOk ? 1 : 0);
+      }
+      H.reveal = { title: q.title, author: q.author, per };
     }
-    H.reveal = { title: q.title, author: q.author, per };
     H.results.push({ q, per });
     H.phase = 'reveal';
     broadcast(); renderHostQuestion();
@@ -717,19 +776,36 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
       for (const t of H.teams) box.append(chip(t, !!H.answers[t.id]));
       hostTimer.set(H.endsAt - Date.now());
     } else {
-      $('rv-title').textContent = H.reveal.title;
-      $('rv-author').textContent = H.reveal.author;
-      const list = $('rv-teams'); list.innerHTML = '';
-      const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
-      for (const t of ranked) {
-        const r = H.reveal.per[t.id];
-        const row = el('div', 'board-row');
-        const dot = el('span', 'dot'); row.style.setProperty('--team', t.color);
-        const label = el('span', null, t.name);
-        const detail = el('small', null, r.none ? 'no answer' : `title ${r.tOk ? '✓' : '✗'} · author ${r.aOk ? '✓' : '✗'}`);
-        label.append(detail);
-        row.append(dot, label, el('b', null, String(t.score)));
-        list.append(row);
+      if (H.settings.gameType === 'matching') {
+        $('rv-title').textContent = H.reveal.correct;
+        $('rv-author').textContent = H.q.isTitle ? '(The correct answer)' : '(The correct answer)';
+        const list = $('rv-teams'); list.innerHTML = '';
+        const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
+        for (const t of ranked) {
+          const r = H.reveal.per[t.id];
+          const row = el('div', 'board-row' + (r.isCorrect ? ' winner' : ''));
+          const dot = el('span', 'dot'); row.style.setProperty('--team', t.color);
+          const label = el('span', null, t.name);
+          const detail = el('small', null, r.none ? 'no answer' : r.isCorrect ? '✓ Correct!' : `✗ Said: ${r.given}`);
+          label.append(detail);
+          row.append(dot, label, el('b', null, String(t.score)));
+          list.append(row);
+        }
+      } else {
+        $('rv-title').textContent = H.reveal.title;
+        $('rv-author').textContent = H.reveal.author;
+        const list = $('rv-teams'); list.innerHTML = '';
+        const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
+        for (const t of ranked) {
+          const r = H.reveal.per[t.id];
+          const row = el('div', 'board-row');
+          const dot = el('span', 'dot'); row.style.setProperty('--team', t.color);
+          const label = el('span', null, t.name);
+          const detail = el('small', null, r.none ? 'no answer' : `title ${r.tOk ? '✓' : '✗'} · author ${r.aOk ? '✓' : '✗'}`);
+          label.append(detail);
+          row.append(dot, label, el('b', null, String(t.score)));
+          list.append(row);
+        }
       }
       $('host-next').textContent = H.qi + 1 >= H.order.length ? 'See final scores' : 'Next question';
       $('host-next').focus();
@@ -739,22 +815,38 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
     show('v-final');
     const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
     const top = ranked.length ? ranked[0].score : 0;
+    const totalPts = H.settings.gameType === 'matching' ? H.results.length : H.results.length * 2;
     const box = $('final-board'); box.innerHTML = '';
     for (const t of ranked) {
       const row = el('div', 'board-row' + (t.score === top && top > 0 ? ' winner' : ''));
       row.style.setProperty('--team', t.color);
-      row.append(el('span', 'dot'), el('span', null, t.name + (t.score === top && top > 0 ? ' 🏆' : '')), el('b', null, `${t.score} / ${H.results.length * 2}`));
+      row.append(el('span', 'dot'), el('span', null, t.name + (t.score === top && top > 0 ? ' 🏆' : '')), el('b', null, `${t.score} / ${totalPts}`));
       box.append(row);
     }
-    const missed = H.results.filter(r => {
-      const teams = Object.values(r.per);
-      return teams.filter(x => x.tOk && x.aOk).length * 2 < teams.length;
-    });
+    let missed = [];
+    if (H.settings.gameType === 'matching') {
+      missed = H.results.filter(r => {
+        const teams = Object.values(r.per);
+        return teams.filter(x => x.isCorrect).length * 1 < teams.length;
+      });
+    } else {
+      missed = H.results.filter(r => {
+        const teams = Object.values(r.per);
+        return teams.filter(x => x.tOk && x.aOk).length * 2 < teams.length;
+      });
+    }
     $('final-missed-wrap').hidden = !missed.length;
     const list = $('final-missed'); list.innerHTML = '';
     for (const r of missed) {
       const item = el('div', 'missed-item');
-      item.append(el('div', 'q', r.q.q), el('div', 'small', `Title: ${r.q.title} · Author: ${r.q.author}`));
+      if (H.settings.gameType === 'matching') {
+        const q = r.q;
+        const prompt = q.isTitle ? `"${q.title}" is by which author?` : `Who wrote this?`;
+        const correct = q.isTitle ? q.author : q.title;
+        item.append(el('div', 'q', prompt), el('div', 'small', `Answer: ${correct}`));
+      } else {
+        item.append(el('div', 'q', r.q.q), el('div', 'small', `Title: ${r.q.title} · Author: ${r.q.author}`));
+      }
       list.append(item);
     }
   }
@@ -819,11 +911,18 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
   function submitAnswer() {
     if (T.submitted || !T.state || T.state.phase !== 'question') return;
     const q = T.state.q;
-    let title, author;
-    if (T.state.style === 'choice') { title = T.picks.title || ''; author = T.picks.author || ''; }
-    else { title = $('team-title-input').value; author = $('team-author-input').value; }
-    T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, title, author };
-    send({ t: 'answer', id: T.id, qi: q.qi, title, author });
+    if (T.state.gameType === 'matching') {
+      const match = T.picks.match || '';
+      if (!match) return;
+      T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, match };
+      send({ t: 'answer', id: T.id, qi: q.qi, match });
+    } else {
+      let title, author;
+      if (T.state.style === 'choice') { title = T.picks.title || ''; author = T.picks.author || ''; }
+      else { title = $('team-title-input').value; author = $('team-author-input').value; }
+      T.submitted = true; T.sentAt = Date.now(); T.last = { qi: q.qi, title, author };
+      send({ t: 'answer', id: T.id, qi: q.qi, title, author });
+    }
     lockAnswerUI();
   }
   function lockAnswerUI() {
@@ -840,39 +939,58 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
     const body = $('team-body'); body.innerHTML = '';
     T.picks = {}; T.autoSent = false; T.submitted = false;
     body.append(el('p', 'question', s.q.text));
-    const answers = el('div', 'answers');
-    for (const kind of ['title', 'author']) {
-      const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', kind === 'title' ? 'Title' : 'Author'));
-      if (s.style === 'choice') {
-        const grid = el('div', 'options');
-        for (const o of (kind === 'title' ? s.q.titleOpts : s.q.authorOpts) || []) {
-          const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-          b.addEventListener('click', () => {
-            if (T.submitted) return;
-            T.picks[kind] = o;
-            for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
-            $('team-lock').disabled = !(T.picks.title && T.picks.author);
-          });
-          grid.append(b);
-        }
-        group.append(grid);
-      } else {
-        const input = el('input'); input.type = 'text'; input.id = `team-${kind}-input`; input.autocomplete = 'off'; input.spellcheck = false;
-        input.placeholder = kind === 'title' ? 'Type the book title' : 'Type the author (last name is fine)';
-        input.setAttribute('aria-label', kind === 'title' ? 'Title answer' : 'Author answer');
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (kind === 'title') $('team-author-input').focus(); else submitAnswer(); } });
-        group.append(input);
+
+    if (s.gameType === 'matching') {
+      const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', s.q.isTitle ? 'Author' : 'Title'));
+      const grid = el('div', 'options');
+      for (const o of s.q.opts || []) {
+        const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          if (T.submitted) return;
+          T.picks.match = o;
+          for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
+          $('team-lock').disabled = !T.picks.match;
+        });
+        grid.append(b);
       }
-      answers.append(group);
+      group.append(grid);
+      body.append(group);
+    } else {
+      const answers = el('div', 'answers');
+      for (const kind of ['title', 'author']) {
+        const group = el('div', 'answer-group'); group.append(el('span', 'eyebrow', kind === 'title' ? 'Title' : 'Author'));
+        if (s.style === 'choice') {
+          const grid = el('div', 'options');
+          for (const o of (kind === 'title' ? s.q.titleOpts : s.q.authorOpts) || []) {
+            const b = el('button', 'opt', o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', () => {
+              if (T.submitted) return;
+              T.picks[kind] = o;
+              for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b));
+              $('team-lock').disabled = !(T.picks.title && T.picks.author);
+            });
+            grid.append(b);
+          }
+          group.append(grid);
+        } else {
+          const input = el('input'); input.type = 'text'; input.id = `team-${kind}-input`; input.autocomplete = 'off'; input.spellcheck = false;
+          input.placeholder = kind === 'title' ? 'Type the book title' : 'Type the author (last name is fine)';
+          input.setAttribute('aria-label', kind === 'title' ? 'Title answer' : 'Author answer');
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (kind === 'title') $('team-author-input').focus(); else submitAnswer(); } });
+          group.append(input);
+        }
+        answers.append(group);
+      }
+      body.append(answers);
     }
-    body.append(answers);
+
     const lock = el('button', 'btn primary big', 'Lock in answer'); lock.type = 'button'; lock.id = 'team-lock';
-    lock.disabled = s.style === 'choice';
+    lock.disabled = s.gameType === 'matching' ? !T.picks.match : s.style === 'choice';
     lock.addEventListener('click', submitAnswer);
     body.append(lock);
     const waiting = el('p', 'muted', 'Answer locked in. Waiting for the other teams…'); waiting.id = 'team-waiting'; waiting.hidden = true;
     body.append(waiting);
-    if (s.style !== 'choice') $('team-title-input').focus();
+    if (s.style !== 'choice' && s.gameType !== 'matching') $('team-title-input').focus();
   }
   function renderTeam() {
     const s = T.state;
