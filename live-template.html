@@ -380,13 +380,8 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
         m.q = { qi: H.qi, total: H.order.length, text: H.q.q, titleOpts: H.opts && H.opts.title, authorOpts: H.opts && H.opts.author, remaining: Math.max(0, H.endsAt - Date.now()) };
       }
     } else if (H.phase === 'reveal') {
-      m.q = { qi: H.qi, total: H.order.length, text: H.q.q };
-      if (H.settings.gameType === 'matching') {
-        const q = H.q;
-        m.reveal = { correct: q.isTitle ? q.author : q.title, per: H.reveal.per, isTitle: q.isTitle };
-      } else {
-        m.reveal = H.reveal;
-      }
+      m.q = { qi: H.qi, total: H.order.length, text: H.settings.gameType === 'matching' ? matchPrompt(H.q) : H.q.q };
+      m.reveal = H.reveal;
     }
     return m;
   }
@@ -486,7 +481,7 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
         per[t.id] = { isCorrect, given, none: !H.answers[t.id] };
         t.score += isCorrect ? 1 : 0;
       }
-      H.reveal = { correct, per };
+      H.reveal = { title: q.title, author: q.author, correct, per };
     } else {
       for (const t of H.teams) {
         const a = H.answers[t.id] || { title: '', author: '' };
@@ -519,7 +514,7 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
     $('host-counter').textContent = `Question ${H.qi + 1} of ${n}`;
     $('host-code').textContent = `Code ${H.code}`;
     $('host-bar').style.width = `${((H.qi + (H.phase === 'reveal' ? 1 : 0)) / n) * 100}%`;
-    $('host-question').textContent = H.q.q;
+    $('host-question').textContent = H.settings.gameType === 'matching' ? matchPrompt(H.q) : H.q.q;
     const slot = $('host-timer-slot');
     if (!slot.contains(hostTimer.el)) slot.append(hostTimer.el);
     const questionPhase = H.phase === 'question';
@@ -536,8 +531,8 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
       hostTimer.set(H.endsAt - Date.now());
     } else {
       if (H.settings.gameType === 'matching') {
-        $('rv-title').textContent = H.reveal.correct;
-        $('rv-author').textContent = H.q.isTitle ? '(The correct answer)' : '(The correct answer)';
+        $('rv-title').textContent = H.reveal.title;
+        $('rv-author').textContent = H.reveal.author;
         const list = $('rv-teams'); list.innerHTML = '';
         const ranked = H.teams.slice().sort((a, b) => b.score - a.score);
         for (const t of ranked) {
@@ -788,7 +783,7 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
         T.endsAt = endsAt; // resync if this device's clock drifted
       }
       if (T.submitted && !me.done && T.last && Date.now() - T.sentAt > 2500) { // answer may have been lost: resend
-        T.sentAt = Date.now(); send({ t: 'answer', id: T.id, qi: T.last.qi, title: T.last.title, author: T.last.author });
+        T.sentAt = Date.now(); send({ t: 'answer', id: T.id, ...T.last });
       }
       teamTick();
     } else if (s.phase === 'reveal') {
@@ -797,12 +792,23 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
       T.view = key; clearInterval(T.tick);
       $('team-timer-slot').innerHTML = '';
       $('team-counter').textContent = `Question ${s.q.qi + 1} of ${s.q.total}`;
-      const r = s.reveal.per[T.id] || { tOk: false, aOk: false, none: true };
+      const matching = s.gameType === 'matching';
+      const r = s.reveal.per[T.id] || { tOk: false, aOk: false, isCorrect: false, none: true };
       body.innerHTML = '';
       body.append(el('p', 'question', s.q.text));
       if (r.none) body.append(el('p', 'points', 'No answer was received in time.'));
-      body.append(verdictBox('Title', r.tOk, s.reveal.title, r.tGiven), verdictBox('Author', r.aOk, s.reveal.author, r.aGiven));
-      const pts = pointsFor(r);
+      let pts;
+      if (matching) {
+        if (!r.none) body.append(verdictBox('Your match', r.isCorrect, s.reveal.correct, r.given));
+        const ans = el('div', 'verdict ok');
+        const t = el('div'); t.append(el('span', 'mark', 'Title:'), ' ', el('b', null, s.reveal.title));
+        const a = el('div'); a.append(el('span', 'mark', 'Author:'), ' ', el('b', null, s.reveal.author));
+        ans.append(t, a); body.append(ans);
+        pts = r.isCorrect ? 1 : 0;
+      } else {
+        body.append(verdictBox('Title', r.tOk, s.reveal.title, r.tGiven), verdictBox('Author', r.aOk, s.reveal.author, r.aGiven));
+        pts = pointsFor(r);
+      }
       body.append(el('p', 'points', `+${pts} point${pts === 1 ? '' : 's'}`));
       body.append(standings(s));
       body.append(el('p', 'muted', 'Waiting for the teacher to continue…'));
