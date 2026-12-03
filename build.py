@@ -381,7 +381,9 @@ def main():
     template = TEMPLATE.read_text(encoding="utf-8")
     live_template = LIVE_TEMPLATE.read_text(encoding="utf-8")
     only = set(sys.argv[1:])
-    levels = sorted(p.parent for p in HERE.glob("*/config.json"))
+    order = ["elementary", "middle-school", "high-school"]
+    levels = sorted((p.parent for p in HERE.glob("*/config.json")),
+                    key=lambda d: (order.index(d.name) if d.name in order else len(order), d.name))
     if only:
         levels = [lv for lv in levels if lv.name in only]
         if not levels:
