@@ -609,7 +609,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
       .toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/&/g, 'and')
-      .replace(/[''"""!?.,:;()\---]/g, ' ')
+      .replace(/[’'"“”!?.,:;()\-–—]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -667,10 +667,11 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     }
     return questions;
   }
+  function matchPrompt(q) { return q.isTitle ? `Who wrote "${q.title}"?` : `Which book did ${q.author} write?`; }
   function pickMatchingOptions(question, type) {
     const isTitle = question.isTitle;
-    const pool = isTitle ? MATCHING.map(p => p.title) : MATCHING.map(p => p.author);
-    const correct = isTitle ? question.title : question.author;
+    const pool = [...new Set(isTitle ? MATCHING.map(p => p.author) : MATCHING.map(p => p.title))];
+    const correct = isTitle ? question.author : question.title;
     const others = shuffle(pool.filter(v => v !== correct)).slice(0, 3);
     return shuffle([correct, ...others]);
   }
@@ -679,7 +680,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
   const settings = { mode: 'solo', count: 10, style: 'choice', gameType: 'regular', flashFront: 'title', readAloud: false, teamCount: 2, teamNames: ['Team 1', 'Team 2', 'Team 3', 'Team 4'] };
   let game = null; // quiz: { mode, gameType, style, order, idx, results, teams, picks, checked }  flash: { mode, deck, idx, flipped, front }
 
-  function currentQuestion() { return QUESTIONS[game.order[game.idx]]; }
+  function currentQuestion() { return game.gameType === 'matching' ? game.order[game.idx] : QUESTIONS[game.order[game.idx]]; }
   function currentTeam() { return game.teams ? game.teams[game.idx % game.teams.length] : null; }
 
   // ---------- Read-aloud (built-in browser speech, works offline) ----------
@@ -868,7 +869,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     $('flash-help').textContent = `One card for each of the ${BOOKS.length} books, shuffled every time. Click a card to see its other side. Nothing is scored.`;
     $('style-help').textContent = settings.style === 'choice'
       ? 'Choose the title and author from four options each.'
-      : 'Type the title and author. Small spelling slips are accepted, and the author\'s last name is enough.';
+      : 'Type the title and author. Small spelling slips are accepted, and the author’s last name is enough.';
     const wrap = $('team-names');
     wrap.innerHTML = '';
     for (let i = 0; i < settings.teamCount; i++) {
@@ -975,7 +976,9 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     } else {
       const chip = document.createElement('span');
       chip.className = 'chip';
-      chip.textContent = `${totalScore()} / ${game.order.length * 2} points`;
+      chip.textContent = game.gameType === 'matching'
+        ? `${game.results.filter(r => r.isCorrect).length} / ${game.order.length} points`
+        : `${totalScore()} / ${game.order.length * 2} points`;
       st.append(chip);
     }
   }
@@ -993,13 +996,11 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     $('play-counter').textContent = `Question ${game.idx + 1} of ${n}`;
     $('play-bar').style.width = `${(game.idx / n) * 100}%`;
     const team = currentTeam();
-    $('play-turn').textContent = team ? `${team.name}, you're up` : '';
+    $('play-turn').textContent = team ? `${team.name}, you’re up` : '';
     $('play-turn').style.color = team ? team.color : '';
 
     if (game.gameType === 'matching') {
-      const prompt = q.isTitle ? `Which book is "${q.title}"?` : `Who wrote this?`;
-      const display = q.isTitle ? q.title : q.author;
-      $('play-question').textContent = prompt;
+      $('play-question').textContent = matchPrompt(q);
       $('play-read-hint').hidden = !(settings.readAloud && SPEECH);
       stopSpeaking(); hovered = null;
       $('feedback').hidden = true; $('feedback').innerHTML = '';
@@ -1018,6 +1019,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
       $('check-btn').hidden = false; $('check-btn').disabled = game.style === 'choice';
       $('next-btn').hidden = true;
       $('title-group').classList.remove('ok', 'miss');
+      $('author-group').hidden = false;
       renderAnswerArea('title', q);
       renderAnswerArea('author', q);
       renderStatus();
@@ -1144,7 +1146,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     fb.innerHTML = '';
     const label = q.isTitle ? 'Author' : 'Title';
     if (timedOut) {
-      const t = document.createElement('p'); t.className = 'points'; t.textContent = 'Time's up! No points for this question.'; fb.append(t);
+      const t = document.createElement('p'); t.className = 'points'; t.textContent = 'Time’s up! No points for this question.'; fb.append(t);
       fb.append(verdict(label, false, correct_val, given));
     } else {
       fb.append(verdict(label, isCorrect, correct_val, given));
@@ -1188,7 +1190,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     const fb = $('feedback');
     fb.innerHTML = '';
     if (timedOut) {
-      const t = document.createElement('p'); t.className = 'points'; t.textContent = 'Time's up! No points for this question.'; fb.append(t);
+      const t = document.createElement('p'); t.className = 'points'; t.textContent = 'Time’s up! No points for this question.'; fb.append(t);
       fb.append(verdict('Title', false, q.title, titleGiven), verdict('Author', false, q.author, authorGiven));
     } else {
       fb.append(verdict('Title', titleOk, q.title, titleGiven), verdict('Author', authorOk, q.author, authorGiven));
@@ -1373,7 +1375,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"TITLE","author":"AUTHOR"},{"title"
     for (const r of missed) {
       const item = document.createElement('div'); item.className = 'missed-item';
       if (game.gameType === 'matching') {
-        const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = r.q.isTitle ? `"${r.q.title}" is by which author?` : `Who wrote this?`;
+        const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = matchPrompt(r.q);
         const ans = document.createElement('div');
         const correct = r.q.isTitle ? r.q.author : r.q.title;
         ans.innerHTML = `<span class="tag miss">Wrong</span> <span></span> &nbsp; <span class="tag ok">Correct</span> <span></span>`;

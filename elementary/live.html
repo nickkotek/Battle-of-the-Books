@@ -552,10 +552,11 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
     }
     return questions;
   }
+  function matchPrompt(q) { return q.isTitle ? `Who wrote "${q.title}"?` : `Which book did ${q.author} write?`; }
   function pickMatchingOptions(question) {
     const isTitle = question.isTitle;
-    const pool = isTitle ? MATCHING.map(p => p.title) : MATCHING.map(p => p.author);
-    const correct = isTitle ? question.title : question.author;
+    const pool = [...new Set(isTitle ? MATCHING.map(p => p.author) : MATCHING.map(p => p.title))];
+    const correct = isTitle ? question.author : question.title;
     const others = shuffle(pool.filter(v => v !== correct)).slice(0, 3);
     return shuffle([correct, ...others]);
   }
@@ -615,7 +616,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
     if (H.phase === 'question') {
       if (H.settings.gameType === 'matching') {
         const q = H.q;
-        const prompt = q.isTitle ? `Which book is "${q.title}"?` : `Who wrote this?`;
+        const prompt = matchPrompt(q);
         m.q = { qi: H.qi, total: H.order.length, text: prompt, opts: H.opts, isTitle: q.isTitle, remaining: Math.max(0, H.endsAt - Date.now()) };
       } else {
         m.q = { qi: H.qi, total: H.order.length, text: H.q.q, titleOpts: H.opts && H.opts.title, authorOpts: H.opts && H.opts.author, remaining: Math.max(0, H.endsAt - Date.now()) };
@@ -841,7 +842,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
       const item = el('div', 'missed-item');
       if (H.settings.gameType === 'matching') {
         const q = r.q;
-        const prompt = q.isTitle ? `"${q.title}" is by which author?` : `Who wrote this?`;
+        const prompt = matchPrompt(q);
         const correct = q.isTitle ? q.author : q.title;
         item.append(el('div', 'q', prompt), el('div', 'small', `Answer: ${correct}`));
       } else {
