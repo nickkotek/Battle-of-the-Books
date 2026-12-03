@@ -98,6 +98,9 @@ button.chip.tool[aria-pressed="false"] { opacity: 0.7; }
 .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .mode strong { font-family: var(--display); font-size: 1.05rem; }
 .mode span { font-size: 0.88rem; color: var(--muted); }
+.menu-modes { grid-template-columns: repeat(2, 1fr); }
+.menu-modes .mode { padding: 18px; text-decoration: none; }
+.menu-modes .mode strong { font-size: 1.25rem; }
 
 /* Segmented control */
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
@@ -282,28 +285,40 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
 
   <main>
     <!-- HOME / SETUP -->
-    <section id="home" class="card stack">
+    <!-- MENU: how to play -->
+    <section id="menu" class="card stack">
       <div class="stack" style="gap:6px">
-        <h2>Set up a round</h2>
-        <p class="muted">Pick a mode and how many questions to practice. Every round draws a fresh random order from the full question set, so no two games repeat.</p>
+        <h2>How do you want to play?</h2>
+        <p class="muted">Pick a way to practice. You choose the questions and other options on the next screen.</p>
       </div>
+      <div class="modes menu-modes" id="menu-picker">
+        <button class="mode" type="button" data-mode="solo">
+          <strong>Solo</strong>
+          <span>One player answers each question on their own.</span>
+        </button>
+        <button class="mode" type="button" data-mode="team">
+          <strong>Team</strong>
+          <span>Two to four teams take turns on one screen. The scoreboard tracks each team.</span>
+        </button>
+        <button class="mode" type="button" data-mode="flash">
+          <strong>Flash cards</strong>
+          <span>Title on the front, author on the back. Flip through every book. No points.</span>
+        </button>
+        <a class="mode" id="live-link" href="live.html">
+          <strong>Live game</strong>
+          <span>The teacher hosts a game on the board and teams join from their own devices.</span>
+        </a>
+      </div>
+      <div class="row">
+        <a class="btn ghost" id="level-link" href="../index.html">Select another level</a>
+      </div>
+    </section>
 
-      <div class="field">
-        <span class="eyebrow">Mode</span>
-        <div class="modes" id="mode-picker">
-          <button class="mode" type="button" data-mode="solo" aria-pressed="true">
-            <strong>Solo</strong>
-            <span>One player answers title and author for each question.</span>
-          </button>
-          <button class="mode" type="button" data-mode="team" aria-pressed="false">
-            <strong>Team</strong>
-            <span>Two to four teams take turns. The scoreboard tracks each team.</span>
-          </button>
-          <button class="mode" type="button" data-mode="flash" aria-pressed="false">
-            <strong>Flash cards</strong>
-            <span>Title on the front, author on the back. Flip through every book. No points.</span>
-          </button>
-        </div>
+    <!-- SETUP for the chosen mode -->
+    <section id="home" class="card stack" hidden>
+      <div class="stack" style="gap:6px">
+        <h2 id="setup-heading">Solo practice</h2>
+        <p class="muted" id="setup-intro"></p>
       </div>
 
       <div class="field" id="game-type-field">
@@ -315,7 +330,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
           </button>
           <button class="mode" type="button" data-gametype="matching" aria-pressed="false">
             <strong>Title/author matching</strong>
-            <span>Match titles to authors (20 questions).</span>
+            <span>Match each book to its author, or each author to their book. One question per book.</span>
           </button>
         </div>
       </div>
@@ -371,8 +386,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
 
       <p class="muted small" id="scoring-note">Scoring: <b>+1</b> for the correct title, <b>+1</b> for the correct author. You have <b>30 seconds</b> per question.</p>
       <div class="row between">
-        <a class="btn ghost" id="level-link" href="../index.html">Select another level</a>
-        <a class="btn" id="live-link" href="live.html">Live classroom game</a>
+        <button class="btn ghost" type="button" id="back-btn">Back</button>
         <button class="btn primary big" type="button" id="start-btn">Start round</button>
       </div>
     </section>
@@ -830,14 +844,14 @@ const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karenâ
   function hidePow() { clearTimeout(powTimer); $('pow').hidden = true; }
 
   // ---------- Screens ----------
-  const screens = ['home', 'play', 'flash', 'results'];
+  const screens = ['menu', 'home', 'play', 'flash', 'results'];
   function show(name) {
     stopSpeaking();
     hidePow();
     if (name !== 'play') stopQuestionTimer();
-    if (name === 'home') BobSound.start(); else BobSound.stop(); // the jingle plays until a round starts
+    if (name === 'home' || name === 'menu') BobSound.start(); else BobSound.stop(); // the jingle plays until a round starts
     for (const s of screens) $(s).hidden = s !== name;
-    $('status').hidden = name === 'home' || name === 'results' || name === 'flash';
+    $('status').hidden = name === 'menu' || name === 'home' || name === 'results' || name === 'flash';
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -846,7 +860,6 @@ const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karenâ
     for (const b of container.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === String(value)));
   }
   function renderSetup() {
-    pressGroup($('mode-picker'), 'mode', settings.mode);
     pressGroup($('count-picker'), 'count', settings.count);
     pressGroup($('style-picker'), 'style', settings.style);
     pressGroup($('game-type-picker'), 'gametype', settings.gameType);
@@ -858,6 +871,10 @@ const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karenâ
       $('read-help').textContent = 'Read-aloud is not available in this browser.';
     }
     const flash = settings.mode === 'flash';
+    $('setup-heading').textContent = flash ? 'Flash cards' : settings.mode === 'team' ? 'Team practice' : 'Solo practice';
+    $('setup-intro').textContent = flash
+      ? 'Choose which side of the card shows first.'
+      : 'Choose the questions and how to answer. Every round draws a fresh random order, so no two games repeat.';
     const isMatching = settings.gameType === 'matching';
     $('style-field').hidden = flash || isMatching;
     $('game-type-field').hidden = flash;
@@ -883,10 +900,11 @@ const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karenâ
       wrap.append(label);
     }
   }
-  $('mode-picker').addEventListener('click', e => {
+  $('menu-picker').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]'); if (!b) return;
-    settings.mode = b.dataset.mode; renderSetup();
+    settings.mode = b.dataset.mode; renderSetup(); show('home');
   });
+  $('back-btn').addEventListener('click', () => show('menu'));
   $('game-type-picker').addEventListener('click', e => {
     const b = e.target.closest('button[data-gametype]'); if (!b) return;
     settings.gameType = b.dataset.gametype; renderSetup();
@@ -1410,7 +1428,7 @@ const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karenâ
       game = g;
       if (game.idx < game.order.length) { show('play'); renderPlay(); }
       else finishRound();
-    } else show('home');
+    } else show('menu');
   }
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
     window.claude.hot.snapshot(() => ({ settings, game: game && !game.checked ? game : null }));

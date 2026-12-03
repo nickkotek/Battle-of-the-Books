@@ -98,6 +98,9 @@ button.chip.tool[aria-pressed="false"] { opacity: 0.7; }
 .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .mode strong { font-family: var(--display); font-size: 1.05rem; }
 .mode span { font-size: 0.88rem; color: var(--muted); }
+.menu-modes { grid-template-columns: repeat(2, 1fr); }
+.menu-modes .mode { padding: 18px; text-decoration: none; }
+.menu-modes .mode strong { font-size: 1.25rem; }
 
 /* Segmented control */
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
@@ -276,7 +279,7 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
     </div>
     <div class="row">
       <div class="status" id="status" hidden></div>
-      <a class="chip tool" id="exit-link" href="index.html" style="text-decoration:none">Back to practice game</a>
+      <a class="chip tool" id="exit-link" href="index.html" style="text-decoration:none">Back to game menu</a>
     </div>
   </header>
 
@@ -404,7 +407,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
 (function () {
   'use strict';
   const SLUG = 'middle-school';
-  const LIVE_VERSION = 'cd9b67a083';
+  const LIVE_VERSION = '5a610a2890';
   const $ = id => document.getElementById(id);
   const QMS = 30000;          // time per question
   const GRACE = 1500;         // extra wait after the clock for late answers to arrive
