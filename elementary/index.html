@@ -306,6 +306,20 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
         </div>
       </div>
 
+      <div class="field" id="game-type-field" hidden>
+        <span class="eyebrow">Game type</span>
+        <div class="modes" style="grid-template-columns: repeat(2, 1fr)" id="game-type-picker">
+          <button class="mode" type="button" data-gametype="regular" aria-pressed="true">
+            <strong>Regular questions</strong>
+            <span>Answer questions from the spreadsheet.</span>
+          </button>
+          <button class="mode" type="button" data-gametype="matching" aria-pressed="false">
+            <strong>Title/author matching</strong>
+            <span>Match titles to authors (20 questions).</span>
+          </button>
+        </div>
+      </div>
+
       <div class="field" id="count-field">
         <span class="eyebrow">How many questions?</span>
         <div class="seg" id="count-picker" role="group" aria-label="Number of questions">
@@ -527,6 +541,7 @@ window.BobSound = (function () {
 </script>
 <script>
 const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother afraid to visit his dad's house because of a story his sister told him?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does a character have a pet rat?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does Nannie live with the main character's family and care for her two-and-a-half-year-old little sister while everyone else is at work or school?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book are there stuffed cats named Moosie and Goosie?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book do we learn that Edward Porter went missing when he was nine years old?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does someone bake a cake in honor of a little girl learning how to count to ten?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book is a class going to have a Halloween party, dressing up, and telling scary stories?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does a character think her charm bracelet was stolen by a leprechaun?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does a character plan to dress up as a gas station attendant?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book are characters dressed as a rock star, a flight attendant, and a waitress?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does the main character discover that there is more to the story after realizing that pages of a diary were stuck together?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does a character have two of almost everything because he/she travels between two homes?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book is a diary found in an abandoned room?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book are a group of friends going to dress up for Halloween as characters from the Wizard of Oz?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does the main character, after hearing Halloween stories, want to go to bed with the night light on and the door open a crack?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does a character live in a little house most of the time and a big house every other weekend and two weeks in the summer?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does a genealogy found in the family library list when someone is born, their parents, their marriage, their children, and their death?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book is the main character sent to her room as punishment for scaring her brother?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does a student tell a story about walking eyeballs?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In what book does the main character learn that two friends had a fight resulting in one character not being invited to the other one’s birthday party?","title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"q":"In which book does a character get hurt from tripping over a dragon's tail?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book is a mother directing her daughter’s sports life?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does a character have a hard time understanding why someone would play a game if there is no winner?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does a character call his group of friends the BORKS - the Band of Renegade Kinsfolk?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book is the main character to join her brother in role playing? She cannot make fun of his group or call it boring.","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book is the main character challenged to a joust after making fun of someone’s costume?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In which book is a character's Nana Mary May McKinnely?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does a character make a mess at dinner when picadillo is served?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book was the Sword of Light removed from a tree?","title":"Curveball","author":"Pablo Cartaya"},{"q":"When she was four the main character dressed up as Pepe the T. rex and chased her brothers. In what book did this occur?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book are characters on a quest to find the pixie fairy’s ruby ball?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book will a fireball explode if it is not extinguished?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In which book does a brother say the following? \"You just gotta remember the T. rex inside you, sis.\"","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book is a Rosie Riveter poster hung in a locker room?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In which book do characters go by the following names: Alpha Omega, Mika Pixie Princess of Caracas en Chupchupchoo, Romina the Healer, Ronny, and Augustfjord Fjord Giant of the Fjordingborg?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does a character struggle to fit in because she finds it hard to play pretend and use her imagination?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In which book does the main character retrieve something that is stuck in a tree?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book do characters deliver a package containing a sleeping agent?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does the main character visit a new friend? When she leaves, the friend tells her, “Tell them I’m being guarded by a fearsome gargoyle, but you left me a key to escape.”","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does a character go to therapy to deal with the death of her parents?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book is the important lesson learned by a parent--to embrace what her kids want to do in life?","title":"Curveball","author":"Pablo Cartaya"},{"q":"In what book does the main character feel you have only a few years, after you’re four, to make your birthday count?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book is the main character racking his brain trying to come up with something good to wish for his birthday?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book was the main character given action figures that would smell if you didn’t wash them every few days?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does the main character give his action figures to Goodwill, but later changes his mind and has to pay to get them back?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book did the main character remember seeing Pinocchio for the first time and believed his nose would grow if he ever told a lie?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book were gift cards thrown in a wishing well hoping a wish would come true?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book does a family member write thank you notes for sending a thank you card?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book was it believed the “if you fly around the world right to left you reverse your age?”","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does a character hope to be bitten by a radioactive ladybug because it would give him the power of kindness?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book is the fear of gorillas so strong that a character checks the zoo’s webcams twice a day to make sure they are not on the loose?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does the main character usually visit his dentist once a year for a free flossing?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does a character enter a key lime pie into an annual pie contest?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book is there a reward for finding a Three Eyed Theeble?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book was a winter jacket traded for two Plickups and a Gnoyx?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book is an urgent care facility opened next to a trampoline park?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book is the main character unable to hear out of his left ear? He had a Junior Mint lodged in his ear canal.","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book can you pay $100 to spend a few hours in jail with your friends?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does a character think they got ill from petting a turtle that had a cold?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book is there a company called Cool Brian that rents out pretend big brothers?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does someone plan to charge $1 per flush of a toilet and hire a bathroom attendant to make sure people pay up?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book did a character use mayonnaise, red food coloring, and chocolate syrup to correct a mistake?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In what book does the main character consider using the money he’s going to get to buy a professional sports team?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book does an older brother hide something from his younger brother by putting it in the younger brother's room, assuming he won't look there?","title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"q":"In which book does the narrator tell us that \"anything with feathers is a bird?\"","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book do we learn that Jeff is the craftiest of all?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book does someone wonder if a group is planning their doom?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book is there a character who looks harmless but is actually crafty?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book does the reader learn mammals have fur, warm blooded, and gets milk from their mother?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book does the reader learn reptiles are cold-blooded, lay eggs, and have dry, scaley skin?.,","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book is it suggested animals are plotting our doom?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book is a character named the best name-Jeff?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book are you given the following advice? “Yar! Only fools and landlubbers trust them scurvy sea scoundrels!”","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book does a character say, \"Sorry. I got a little carried away there. Where were we?\"","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In which book does a character wonder, \"What are they talking about? Are they plotting our doom?\"","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book does a character make a sandwich and then ask, “Isn’t that nice?”","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book is a shark and a bus compared?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book does a crab make you a sandwich?","title":"Don’t Trust Fish","author":"Neil Sharpson"},{"q":"In what book can a character see in the dark?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book are glowworms mistaken for stars?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book must a character follow the current of a river in hopes of finding freedom?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a thin column of smoke both help and hurt a rescue plan?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In which book is there a large boulder that blocks the entrance to a home?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In which book do two characters listen to a private conversation by hiding in a river?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In which book is a character excited when she catches a weird-looking white crab in a river?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a character burst out in anger? “We’re treated like prisoners! We’ve never been outside these caves, not once.”","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book is a character chained to a rock column?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a main character make this suggestion? “So we escape. Just like you wanted. We get you out of there and we escape, tonight. Right now.”","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book do two characters come upon a scavenger with a sack full of jewels?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book do we find kingdoms of ice, mud, sand, and sea?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book do we learn that a scepter and Eye of Onyx are part of the stolen treasure?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book do the characters learn about their history in scrolls?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a character try to bring out the monster within to save himself and others?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book is a song used to band prisoners together?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a character say the following? \"We can have peace when my sisters are dead and I am queen...\"","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book does a character say the following? \"As soon as we have a plan, we go... Let's see them force our destiny on us when they can't find us anymore.\"","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In which book is it said the character was as dangerous as cauliflower?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In which book does a flying bat assist some characters in finding a way out?","title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"q":"In what book was a daughter trying to hide eviction notices from her motherr?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"Name the book in which a package arrived from Madagascar.","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book did a character state, \"I may be old but I ain't daft?\"","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"Name the book where a character.said that she could use an \"apprentice\" like in times past.","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book.did someone wear several hats including a stocking cap called a toque?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book is a character aware that the landlord is putting eviction notices on their apartment door?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book does a trip end in the wrong destination, and characters are greeted by an erupting volcano?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book does a rat ask for leftovers?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book did a character say the following? “People fear what they don’t know, and when you’re separated from folks just cause you’re different… well, our people know what that feels like.”","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book is a red butterfly sent along on a journey?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book does the main character see a box jump?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book does an old fashioned telephone not have a cord attaching it to the wall?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book is the main character told the following? “Sounds like you need a guide—someone to steer the ship, so to speak. And it has to be someone who can navigate between dimensions.”","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In what book do you learn about Gondwana, a supercontinent?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book do characters find a stone called quartz in a jungle?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"Which book takes place in Brooklyn, New York?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book is the movement of a guardhouse compared to an old rollercoaster on Coney Island?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book do characters talk about paleogeography and the supercontinent of Gondwana?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book does a transporter read a person's intention?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book does a boy try to be a bridge between his mama and his Ma?","title":"Dragons in a Bag","author":"Zetta Elliott"},{"q":"In which book did a character need to know that Apollo 8 was the first spaceship to orbit the moon?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In which book does a main character choose to read a book rather than playing a video game?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book did an automated goose tell a nursery rhyme?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book did a character decide to share his five hundred dollar gift card with the five members of his family, with each member able to spend one hundred dollars?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book is the number 364.1092 important?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does a combination lock have this clue? \"Once you learn how to do this, you will be forever free.\"","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"Animatronic Geese are part of this novel.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does the main character hope there will be balloons at the grand opening?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In this book, characters are told to pack an extra pair of underwear.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In this book, characters can use lifelines.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book is something \"stinkerrific?\"","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"The Eleventh Hour is an important time in this novel.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does a character reach under a desk and pull up a three-foot-tall hourglass?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does one of the characters wear peeled-open banana shoes?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does a group of characters need a word that rhymes with Andy? They decide on Dandy.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In which book do the characters try a French food called fromage tartlets?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book was there a 20 ton door?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book was there a hover ladder?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In which book are the video games so realistic that you can smell a game’s scene?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does the Cat in the Hat give this advice? \"Think left and think right and think low and think high.\"","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book do players have to figure out what rhymes with dart and crackerjacks?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book did someone pick a clunker card?","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In this book, the verse \"thou shalt not steal\" is important.","title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"q":"In what book does a character’s grandmother and a dog both see a ghost in their house?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a character love to play the song “Mysterious Barricades” on the piano?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does someone send a lollipop home for someone’s grandmother?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a character get trapped in a steamer trunk?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book do three characters cry on a roof after a funeral?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book are a dog, a raccoon, and a girl standing in a circle, frozen with terror?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a character announce, “I hear piano music in my head all the time, and, I wonder, would it be all right if I held on to your hand?”","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does an uncle with a PhD in philosophy work as a professional sign painter?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a painting of the history of the world begin with a foot?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book is the main character’s teacher bereft; her husband of thirty-six years had died?","title":"Ferris","author":"Kate DiCamillo"},{"q":"When studying a book about Houdini, a child was trying to learn how to pick a lock using nothing but a paper clip and her tongue. In what book does she swallow the paper clip by mistake?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book are peanuts the favored treat of an uncle and the house pet?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does the main character earn her nickname from the location she was born?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book do we learn the meaning of such words as insouciant, bereft, exterminated, enamored, and iteration?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a father read his baby girl entries from an encyclopedia?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In what book does a six-year-old steal a pair of pliers and use them to pull out her own front teeth?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In which book do a dog and a raccoon have a standoff in a kitchen?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In which book does the main character first get her hair permed and then get it cut into a shag?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In which book does a character say the following about a special occasion at their home? \"I believe this will be beautiful. I believe this will be sublime, luminous, numinous, unforgettable.\"","title":"Ferris","author":"Kate DiCamillo"},{"q":"In which book does the main character's younger sibling want to be an outlaw and appear on a wanted poster?","title":"Ferris","author":"Kate DiCamillo"},{"q":"In which book does the main character accidentally go \"splish-splosh?\"","title":"Flat Cat","author":"Tara Lazar"},{"q":"In which book does the main character sleep in a variety of places such as on a bookshelf, a towel rack, a car tire, and a basket of underwear?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In which book does a character at first not like hugs but grow to enjoy them because they make him feel warm and comfy-cozy?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In which book does the main character appreciate being himself, as shown by the repeated line, he \"liked it just like that?\"","title":"Flat Cat","author":"Tara Lazar"},{"q":"In which book does the main character change from keen and unseen to cute and cuddly?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In what book does a character change shapes after using the dryer?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In what book was a character no longer able to stray and roam too far from home?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In what book does being sat on lead to a character resuming their previous shape?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In what book does a character have \"smooth moves?\"","title":"Flat Cat","author":"Tara Lazar"},{"q":"In what book is the main character able to nap anywhere, even under the underwear?","title":"Flat Cat","author":"Tara Lazar"},{"q":"In which book does a machine take a picture of you, making you look like an astronaut?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book is a character heard saying, “I need to get back on the horse,” meaning it was time to look for work again?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does a character claim that the blisters on their arms were from allergies, but they were really from hot oil?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does a character at the age of 9 get her first job in a restaurant?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book does the mother feel it is important to take pictures of happy moments?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book did people say eggplant when their picture was being taken?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does the main character rescue a classmate from a group of sixth grader bullies?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book is a request for four pillows made?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does a family wash towels in a bathtub by rolling up their pants legs and getting in the tub?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does a man use coupons to help pay an auto repair bill?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does a character explain that there are two roller coasters in America - one for rich people and one for poor people?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book is a Ford Thunderbird stolen from a parking lot?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book is a character interrogated for possibly stealing a car just because he is black?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book did someone write, \"you can’t win if you don’t play?\"","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book does a character sitting in a bathroom stall hear others making fun of her clothes?","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book did a girl put a banana peel on her head to look blonde?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book does the main character create a pamphlet of American phrases and customs?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book is a small vial of Chinese medicine used to make someone cry?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book do we learn that \"a thirty-day special is when someone reports that his car got stolen, but it's not really stolen?\"","title":"Front Desk","author":"Kelly Yang"},{"q":"In which book does a story writing assignment allow a character to open up about a small moment in her life?","title":"Front Desk","author":"Kelly Yang"},{"q":"In what book did a character like when things were used for their designated purpose - like toast for a toaster?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character buy a plant at the grocery store as her one special treat?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character love cheese puffs?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character use a toothpick as a splint?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character mistaken the word duo, meaning a pair, for the word duel which means a fight to the death?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a house contain a weapon called the Spider Smasher?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does the narrator explain words like octagonal, antiquarians, and waterfowl?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book is a character looking forward to having a chocolate fountain in her dining room along with other new things?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does the narrator tell the reader to try smiling to see how contagious they are?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book are there police officers, firefighters, and reporters all at a house at the same time?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a full kitchen sink save a character?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book do the characters consider where the newest arrival should sleep?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character share a joke with others? “What do you call a musical insect? . . . A humbug.”","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a family have breakfast for dinner, calling it lunner for lunch-dinner, too late for lunch and too early for dinner?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does a character make the following remark? Friends are “better than being right. Better than being the favorite. Better than sunlight or speckles or being the perfect shade of green. Even better than superpowers.”","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book do characters plan on trapping an evil man in an ottoman?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book is a special book classified as a double-elephant folio?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book did a character prefer the smell of flowers to mothballs?","title":"Growing Home","author":"Beth Ferry"},{"q":"In which book do characters create a found pet flyer?","title":"Growing Home","author":"Beth Ferry"},{"q":"In what book does the main character not want to be on the Skins team when they’re playing Shirts and Skins because he’s so skinny?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is there a character with a special talent of being able to hit a target dead center?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a character have the nickname Annie Oakley?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is a ten-year-old girl bald (on purpose)?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a character like to read poetry by Dylan Thomas?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is a town known for its dessert cakes?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is there a water tower with the slogan, \"Jackson- Land of Opportunity,\" on it?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a company use the slogan, \"Don't be a Fink! Have a Finkle!\"?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a letter state this? “Our research shows that Americans say they want healthy snacks, but they won’t eat healthy snacks.”","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does someone write a rap poem?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does the main character get some coaching? “There are only four ways you can miss. Short, long, right, or left. That’s it.”","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does someone get videotaped during a practice?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In which book does a snack food make a character want to throw up, and in fact he does three times?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a character have a chance to get his mom’s job back if he does someone a favor?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a hillside have the words “Choke Artist Lives Here” mowed into the grass?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is someone’s Achilles heel distraction?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book do characters blow a whistle and leap in front of the main character to distract him?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does an entire airplane applaud for one character?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book is sports equipment brought into a hotel ballroom for someone to practice?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book did a family buy the company the mother had been fired from?","title":"The Million Dollar Shot","author":"Dan Gutman"},{"q":"In what book does a cloud in the sky look like a snake?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book is the number one rule to never be caught outside when a special type of storm hits?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does a character find someone hiding in his barn?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does a newspaper talk about Babe Ruth, Jesse Owens, Amelia Earhart, and the Great Depression?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book are characters excited and whooping when they realize it is raining?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book is there \"only one person in town who drove a fancy car, wore spiffy big-city clothes, and seemed to have money to spare?\"","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book are they talking about a bank taking away people's businesses because they couldn't pay back their loans?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does a character use a kerosene lantern under the kitchen table to do his math homework?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does one of the main characters become a writer whose articles were published in magazines they had read as kids?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book do you learn about Black Sunday?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"Name the book where many families were moving to California.","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"We learn in this book that people who sneak onto freight trains without paying to ride them are called “train hoppers.”","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book was bean stew commonly served as part of an evening meal?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does the main character live in a flat-as-a-pancake part of America called the High Plains?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does the main character share his worries with a cow?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book is the main character shoved out of the open boxcar of a moving train?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In which book did a character wake up and find a huge tarantula on his pillow?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In which book did Ma throw a sheet over the kitchen table and hide under it with her son? She called it their secret hideout.","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book did a man show up on a farm in a black car bringing bad news?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book did a boy pack his pillowcase with a change of clothes, a little money and some food?","title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"q":"In what book does a carpa eat everything in sight?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book will a character always keep its gills and fins?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book does a character’s life begin in the murky waters of a canal?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book does a character look for food among the water lilies?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book do we learn about an animal that has gills like fish and fins like salamanders?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book do friends return to a canal to help clean up the pollution?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book does a creature hatch from an egg? It is now a tadpole.","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book do children and neighbors work on cleaning polluted water of litter and overgrowth of water lilies and weeds?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book are two amigos searching with eager eyes?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In which book are eggs laid on a piece of bark?","title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"q":"In what book was a character offered a place to stay, “untilyougetbackonyourfeet?”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does an X on a calendar stand for “important rock work?”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In which book does a stranger arrive at the main character's home with a suitcase containing his storybook, a chicken whistle, and pajamas?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does a character try to convince someone that the special guest closet would be more comfortable than a bedroom upstairs?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does a character flatten boxes from the Box Room?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"n what book does a character think “cold cereal in a cold bowl with cold milk has its advantages?”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book is the first question a character always asks, “rock or mineral?“","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book is a character told, “you sound like polka when you eat cereal?”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book is a place referred to as a “chickmopolitan?”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"Which book is set in North Twist?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book is a note found on the table? “I will be back after dinner. Do not go anywhere tonight. There will be a surprise!”","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In which book is the following quote found? \"A rooster wants all the attention. A rooster fights and claws and pecks. Some roosters do not know when to stop cock-a-doodle-doo-ing! Even the hens think it is best to keep roosters to a minimum.\"","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In which book do we learn that pikas are small rabbits?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does a delivery service pose a threat to a group of guests?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book are characters in a house because a stoat is at the door delivering a stoat-gram?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In which book does a character have a scar from being bitten by a stoat?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"\"Time to wrap it up! Lasso that electron, hold on tight, and go wherever Quantum Leaping Chickens go at night!\" In which book does a character say this?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does the main character try to write a letter to Aunt Lula, but is unsuccessful?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does a character read the definition of “vermin” many times?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In which book are the following locations found: Double-Dice Game Shop, Twisty Hotel, Posey the Toad's Grocery Store, Chicken Books, Veg & Egger, and Queggly Hill Park?","title":"Skunk and Badger","author":"Amy Timberlake"},{"q":"In what book does a sign outside a building say the following? “Our cat is a burglar. Please accept our apologies.”","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book does a main character declare, \"Burglars merely burgled. I redistribute. I recycle. I rescue.\"?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book is the highlight of a character's day eating trash from a restaurant?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book does a character live at 127A 19th street in a dilapidated apartment in a dilapidated house on a dilapidated street?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book is a character called \"Corporal Z\" around the \"troops?\"","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book is the placement of a character’s eyes their most important feature?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book do midnight briefings take place in the parlor?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book do you learn that Taking Stations occurs right before dawn?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book did someone get hiccups when he was worried and pulled at his little blue scarf when he was nervous?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book is a character’s bed made out of a fast food container, decorated with paint and glitter, and padded with a whole lot of Kleenex?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book had a character's leg been badly injured when a bomb hit her house?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book are a mother and daughter refugees from war torn Ukraine?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book could a character not come because he was an ice cube at the moment?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book did a character steal the following items: a baseball cap with a hole in it, a stuffed meerkat toy, a few socks, and a little metal toy car?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book did a green donkey arrive with a note that said, \"This is Albert and he likes to eat bananas and popcorn and watch cartoons?\"","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book did a character point out New York, where he had been born, on an old abandoned globe?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book does a character say, \"When you're a kid and you lose something you love and you think you might never see it again...well, it's hard?\"","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book does a woman pay a boy 20 dollars to lie about a \"lost\" item?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In what book is a main character describe themselves as \"pure stealth, and sinew, and swagger\"?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book does a mother force a boy to apologize and donate 20 dollars?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book do you read, \"Books are a bit like recipes: You add a pinch of this and dash of that, and see how things taste.\"?","title":"Pocket Bear","author":"Katherine Applegate"},{"q":"In which book are some of the words written upside down?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book does a character wonder what they would draw if they had arms?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In which book is something hushed because someone is coming?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"Name the book in which a person is injured in a cave.","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book did something pretty fall from the sky but turned the sky black and caused acid rain that melted the plants?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In which book does the reader discover trilobites have been living on the sea floor for a long time?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"Name the book referencing a giant ground sloth?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book do we learn that triceratopses were one of the last dinosaurs to exist?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book does one character drip water on another?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In which book does getting closer together mean that there's no need to yell any more?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book do two friends not need to yell anymore because they are growing closer together?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In which book are humans described as \"one of the strangest creatures to have existed on Earth?\"","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In which book does a column form when two things fuse together?","title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"q":"In what book does someone say they are a protest candidate in an election?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book is a character known for making dioramas for everything?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book do two friends take six weeks to build a tree house and only a couple of hours to dismantle it?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book are new students assigned a buddy to learn the lay of the land?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book is a forklift used to move a car?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book does a character that doesn’t exist make the following announcement? “Party down, live large, and thanks for all the presents.”","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book does a character like to use the word “nimbus?”","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book does a walk-in closet have four walls and a ceiling covered in chalkboard paint with words, diagrams and maps?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book do you learn that cows can walk up stairs but they can’t walk down?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book do two characters build a treehouse in an old sycamore tree?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book does ringing a bell twice mean an intersection is coming up?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book does a character wear red to convey absolute power?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book is it suggested that the main character go by Tony or Chuck, because their name is too close to another person's and could cause confusion?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book is the setting a place where, if you placed all the cows in a stack, they would extend to the moon and back?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book does the main character feel like his family’s move did not give him a fresh start, but a rotten start?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book were students unable to start the first day of school because there was a car blocking the entrance to the building?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In what book was a rubber chicken wrapped up in a shoe box with silver wrapping paper and a ribbon?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book does a kid not want to start at his new school but instead asks his mom if he could take the year off to have a project year, travel or take a sabbatical?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book is counting moos, a popular past time?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"in which book does a buddy call for a required first aid check-in?","title":"The Terrible Two","author":"Mac Barnett"},{"q":"In which book is a job \"one of the most difficult posts to earn in the Army?\"","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book do we read of someone falling for the last time in the Argonne Forest?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book are places like Bunker Hill and Heartbreak Ridge mentioned?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book do people have to polish their \"spits\" for hours every day?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book does an important event take place on the eleventh day of the eleventh month, at the eleventh hour?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book did a team of horses travel to an amphitheater for speeches, the playing of Taps and the shooting of guns?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book are flowers and pebbles placed on headstones mentioned?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In what book does a work uniform include pressing their creases sharp as a razor, keeping their forearms at 90 degrees, and setting their hat brims two fingers above their eyes?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In what book does each war bring home one soldier to represent many?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book was a Vietnam Unknown returned to his family?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In what book is the main character now a faded photo on the mantel or an empty chair at Thanksgiving?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In what book do special guards display duty, focus, gratitude, reverence, discipline, respect, fidelity, appreciation, devotion, and love?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"Which book contains the following quote? \"I lay alone with my war: mustard gas and barbed wire, bayonet charges, and names unanswered at roll call.\"","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book is someone always present, \"by day, by night. Before many, few, or none?\"","title":"Twenty-One Steps","author":"Jeff Gottesfeld"},{"q":"In which book do people who used to be students, mechanics, and supermarket baggers now share the same job?","title":"Twenty-One Steps","author":"Jeff Gottesfeld"}]/*QUESTIONS_END*/;
+const MATCHING = /*MATCHING_START*/[{"title":"Baby-Sitters Little Sister: Karen’s Ghost (Graphix)","author":"DK Yingst"},{"title":"Curveball","author":"Pablo Cartaya"},{"title":"Diary of a Wimpy Kid: Partypooper","author":"Jeff Kinney"},{"title":"Don’t Trust Fish","author":"Neil Sharpson"},{"title":"The Dragonet Prophecy: Wings of Fire","author":"Tui Sutherland"},{"title":"Dragons in a Bag","author":"Zetta Elliott"},{"title":"Escape from Mr. Lemoncello’s Library","author":"Chris Grabenstein"},{"title":"Ferris","author":"Kate DiCamillo"},{"title":"Flat Cat","author":"Tara Lazar"},{"title":"Front Desk","author":"Kelly Yang"},{"title":"Growing Home","author":"Beth Ferry"},{"title":"The Million Dollar Shot","author":"Dan Gutman"},{"title":"I Survived the Dust Bowl, 1935","author":"Lauren Tarshis"},{"title":"Not a Monster","author":"Claudia Guadalupe Martinez"},{"title":"Skunk and Badger","author":"Amy Timberlake"},{"title":"Pocket Bear","author":"Katherine Applegate"},{"title":"Stalactite and Stalagmite","author":"Drew Beckmeyer"},{"title":"The Terrible Two","author":"Mac Barnett"},{"title":"Twenty-One Steps","author":"Jeff Gottesfeld"}]/*MATCHING_END*/;
 </script>
 <script>
 (function () {
@@ -640,9 +655,29 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
     return false;
   }
 
+  // ---------- Matching game helpers ----------
+  function generateMatchingQuestions(count) {
+    const n = Math.min(count || MATCHING.length, MATCHING.length);
+    const pool = shuffle(MATCHING.map((_, i) => i));
+    const questions = [];
+    for (let i = 0; i < n; i++) {
+      const pair = MATCHING[pool[i]];
+      const isTitle = i % 2 === 0;
+      questions.push({ title: pair.title, author: pair.author, isTitle, idx: pool[i] });
+    }
+    return questions;
+  }
+  function pickMatchingOptions(question, type) {
+    const isTitle = question.isTitle;
+    const pool = isTitle ? MATCHING.map(p => p.title) : MATCHING.map(p => p.author);
+    const correct = isTitle ? question.title : question.author;
+    const others = shuffle(pool.filter(v => v !== correct)).slice(0, 3);
+    return shuffle([correct, ...others]);
+  }
+
   // ---------- State ----------
-  const settings = { mode: 'solo', count: 10, style: 'choice', flashFront: 'title', readAloud: false, teamCount: 2, teamNames: ['Team 1', 'Team 2', 'Team 3', 'Team 4'] };
-  let game = null; // quiz: { mode, style, order, idx, results, teams, picks, checked }  flash: { mode, deck, idx, flipped, front }
+  const settings = { mode: 'solo', count: 10, style: 'choice', gameType: 'regular', flashFront: 'title', readAloud: false, teamCount: 2, teamNames: ['Team 1', 'Team 2', 'Team 3', 'Team 4'] };
+  let game = null; // quiz: { mode, gameType, style, order, idx, results, teams, picks, checked }  flash: { mode, deck, idx, flipped, front }
 
   function currentQuestion() { return QUESTIONS[game.order[game.idx]]; }
   function currentTeam() { return game.teams ? game.teams[game.idx % game.teams.length] : null; }
@@ -810,36 +845,39 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
     for (const b of container.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === String(value)));
   }
   function renderSetup() {
-    pressGroup($('mode-picker'), 'mode', settings.mode);
-    pressGroup($('count-picker'), 'count', settings.count);
-    pressGroup($('style-picker'), 'style', settings.style);
-    pressGroup($('team-count-picker'), 'teams', settings.teamCount);
-    pressGroup($('front-picker'), 'front', settings.flashFront);
-    pressGroup($('read-picker'), 'read', settings.readAloud ? 'on' : 'off');
+    pressGroup($(‘mode-picker’), ‘mode’, settings.mode);
+    pressGroup($(‘count-picker’), ‘count’, settings.count);
+    pressGroup($(‘style-picker’), ‘style’, settings.style);
+    pressGroup($(‘game-type-picker’), ‘gametype’, settings.gameType);
+    pressGroup($(‘team-count-picker’), ‘teams’, settings.teamCount);
+    pressGroup($(‘front-picker’), ‘front’, settings.flashFront);
+    pressGroup($(‘read-picker’), ‘read’, settings.readAloud ? ‘on’ : ‘off’);
     if (!SPEECH) {
-      for (const b of $('read-picker').querySelectorAll('button')) b.disabled = true;
-      $('read-help').textContent = 'Read-aloud is not available in this browser.';
+      for (const b of $(‘read-picker’).querySelectorAll(‘button’)) b.disabled = true;
+      $(‘read-help’).textContent = ‘Read-aloud is not available in this browser.’;
     }
-    const flash = settings.mode === 'flash';
-    $('style-field').hidden = flash;
-    $('count-field').hidden = flash;
-    $('scoring-note').hidden = flash;
-    $('flash-field').hidden = !flash;
-    $('team-field').hidden = settings.mode !== 'team';
-    $('start-btn').textContent = flash ? 'Start flash cards' : 'Start round';
-    $('flash-help').textContent = `One card for each of the ${BOOKS.length} books, shuffled every time. Click a card to see its other side. Nothing is scored.`;
-    $('style-help').textContent = settings.style === 'choice'
-      ? 'Choose the title and author from four options each.'
-      : 'Type the title and author. Small spelling slips are accepted, and the author’s last name is enough.';
-    const wrap = $('team-names');
-    wrap.innerHTML = '';
+    const flash = settings.mode === ‘flash’;
+    const isMatching = settings.gameType === ‘matching’;
+    $(‘style-field’).hidden = flash || isMatching;
+    $(‘game-type-field’).hidden = flash;
+    $(‘count-field’).hidden = flash || isMatching;
+    $(‘scoring-note’).hidden = flash || isMatching;
+    $(‘flash-field’).hidden = !flash;
+    $(‘team-field’).hidden = settings.mode !== ‘team’;
+    $(‘start-btn’).textContent = flash ? ‘Start flash cards’ : isMatching ? ‘Start matching game’ : ‘Start round’;
+    $(‘flash-help’).textContent = `One card for each of the ${BOOKS.length} books, shuffled every time. Click a card to see its other side. Nothing is scored.`;
+    $(‘style-help’).textContent = settings.style === ‘choice’
+      ? ‘Choose the title and author from four options each.’
+      : ‘Type the title and author. Small spelling slips are accepted, and the author’s last name is enough.’;
+    const wrap = $(‘team-names’);
+    wrap.innerHTML = ‘’;
     for (let i = 0; i < settings.teamCount; i++) {
-      const label = document.createElement('label');
-      label.style.setProperty('--team', TEAM_COLORS[i]);
+      const label = document.createElement(‘label’);
+      label.style.setProperty(‘--team’, TEAM_COLORS[i]);
       label.append(`Team ${i + 1} name`);
-      const input = document.createElement('input');
-      input.type = 'text'; input.id = `team-name-${i}`; input.value = settings.teamNames[i]; input.maxLength = 24;
-      input.addEventListener('input', () => { settings.teamNames[i] = input.value; });
+      const input = document.createElement(‘input’);
+      input.type = ‘text’; input.id = `team-name-${i}`; input.value = settings.teamNames[i]; input.maxLength = 24;
+      input.addEventListener(‘input’, () => { settings.teamNames[i] = input.value; });
       label.append(input);
       wrap.append(label);
     }
@@ -847,6 +885,10 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
   $('mode-picker').addEventListener('click', e => {
     const b = e.target.closest('button[data-mode]'); if (!b) return;
     settings.mode = b.dataset.mode; renderSetup();
+  });
+  $('game-type-picker').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gametype]'); if (!b) return;
+    settings.gameType = b.dataset.gametype; renderSetup();
   });
   $('count-picker').addEventListener('click', e => {
     const b = e.target.closest('button[data-count]'); if (!b) return;
@@ -883,8 +925,27 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
       show('flash'); renderFlash();
       return;
     }
+    if (settings.gameType === 'matching') {
+      if (!MATCHING.length) { $('bank-line').textContent = 'No matching pairs available.'; return; }
+      game = {
+        mode: settings.mode,
+        gameType: 'matching',
+        style: 'choice',
+        order: generateMatchingQuestions(MATCHING.length),
+        idx: 0,
+        results: [],
+        teams: settings.mode === 'team'
+          ? Array.from({ length: settings.teamCount }, (_, i) => ({ name: (settings.teamNames[i] || '').trim() || `Team ${i + 1}`, score: 0, color: TEAM_COLORS[i] }))
+          : null,
+        picks: null,
+        checked: false,
+      };
+      show('play'); renderPlay();
+      return;
+    }
     game = {
       mode: settings.mode,
+      gameType: 'regular',
       style: settings.style,
       order: newOrder(settings.count),   // full set reloaded and reshuffled every round
       idx: 0,
@@ -923,25 +984,73 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
   function renderPlay() {
     const q = currentQuestion();
     const n = game.order.length;
-    game.picks = { title: null, author: null };
+    if (game.gameType !== ‘matching’) {
+      game.picks = { title: null, author: null };
+    } else {
+      game.picks = null;
+    }
     game.checked = false;
-    $('play-counter').textContent = `Question ${game.idx + 1} of ${n}`;
-    $('play-bar').style.width = `${(game.idx / n) * 100}%`;
+    $(‘play-counter’).textContent = `Question ${game.idx + 1} of ${n}`;
+    $(‘play-bar’).style.width = `${(game.idx / n) * 100}%`;
     const team = currentTeam();
-    $('play-turn').textContent = team ? `${team.name}, you’re up` : '';
-    $('play-turn').style.color = team ? team.color : '';
-    $('play-question').textContent = q.q;
-    $('play-read-hint').hidden = !(settings.readAloud && SPEECH);
-    stopSpeaking(); hovered = null;
-    $('feedback').hidden = true; $('feedback').innerHTML = '';
-    $('check-btn').hidden = false; $('check-btn').disabled = game.style === 'choice';
-    $('next-btn').hidden = true;
-    $('title-group').classList.remove('ok', 'miss');
-    renderAnswerArea('title', q);
-    renderAnswerArea('author', q);
-    renderStatus();
-    startQuestionTimer();
-    if (game.style === 'typed') $('title-input').focus();
+    $(‘play-turn’).textContent = team ? `${team.name}, you’re up` : ‘’;
+    $(‘play-turn’).style.color = team ? team.color : ‘’;
+
+    if (game.gameType === ‘matching’) {
+      const prompt = q.isTitle ? `Which book is "${q.title}"?` : `Who wrote this?`;
+      const display = q.isTitle ? q.title : q.author;
+      $(‘play-question’).textContent = prompt;
+      $(‘play-read-hint’).hidden = !(settings.readAloud && SPEECH);
+      stopSpeaking(); hovered = null;
+      $(‘feedback’).hidden = true; $(‘feedback’).innerHTML = ‘’;
+      $(‘check-btn’).hidden = false; $(‘check-btn’).disabled = true;
+      $(‘next-btn’).hidden = true;
+      $(‘title-group’).classList.remove(‘ok’, ‘miss’);
+      $(‘author-group’).classList.remove(‘ok’, ‘miss’);
+      renderMatchingAnswers(q);
+      renderStatus();
+      startQuestionTimer();
+    } else {
+      $(‘play-question’).textContent = q.q;
+      $(‘play-read-hint’).hidden = !(settings.readAloud && SPEECH);
+      stopSpeaking(); hovered = null;
+      $(‘feedback’).hidden = true; $(‘feedback’).innerHTML = ‘’;
+      $(‘check-btn’).hidden = false; $(‘check-btn’).disabled = game.style === ‘choice’;
+      $(‘next-btn’).hidden = true;
+      $(‘title-group’).classList.remove(‘ok’, ‘miss’);
+      renderAnswerArea(‘title’, q);
+      renderAnswerArea(‘author’, q);
+      renderStatus();
+      startQuestionTimer();
+      if (game.style === ‘typed’) $(‘title-input’).focus();
+    }
+  }
+
+  function renderMatchingAnswers(q) {
+    const host = $(‘title-answer’);
+    host.innerHTML = ‘’;
+    const correct = q.isTitle ? q.author : q.title;
+    const opts = pickMatchingOptions(q);
+    const grid = document.createElement(‘div’);
+    grid.className = ‘options’;
+    for (const o of opts) {
+      const b = document.createElement(‘button’);
+      b.type = ‘button’;
+      b.className = ‘opt’;
+      b.textContent = o;
+      b.dataset.value = o;
+      b.dataset.speak = ‘’;
+      b.setAttribute(‘aria-pressed’, ‘false’);
+      b.addEventListener(‘click’, () => {
+        if (game.checked) return;
+        game.picks = o;
+        for (const x of grid.children) x.setAttribute(‘aria-pressed’, String(x === b));
+        $(‘check-btn’).disabled = !game.picks;
+      });
+      grid.append(b);
+    }
+    host.append(grid);
+    $(‘author-group’).hidden = true;
   }
   function renderAnswerArea(kind, q) {
     const host = $(`${kind}-answer`);
@@ -980,6 +1089,13 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
   function checkAnswers() {
     if (!game || game.checked) return;
     const q = currentQuestion();
+    if (game.gameType === 'matching') {
+      if (!game.picks) return;
+      const correct = q.isTitle ? q.author : q.title;
+      const isCorrect = game.picks === correct;
+      finishMatchingQuestion({ isCorrect, given: game.picks, timedOut: false });
+      return;
+    }
     let titleGiven, authorGiven;
     if (game.style === 'choice') {
       titleGiven = game.picks.title; authorGiven = game.picks.author;
@@ -994,6 +1110,12 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
   // The clock ran out: no points, show the answers, move on.
   function timeUp() {
     if (!game || game.checked) return;
+    if (game.gameType === 'matching') {
+      $('timer').classList.add('done');
+      buzzer();
+      finishMatchingQuestion({ isCorrect: false, given: game.picks, timedOut: true });
+      return;
+    }
     const given = game.style === 'choice'
       ? { titleGiven: game.picks.title, authorGiven: game.picks.author }
       : { titleGiven: $('title-input').value, authorGiven: $('author-input').value };
@@ -1001,6 +1123,46 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
     buzzer();
     finishQuestion({ titleOk: false, authorOk: false, ...given, timedOut: true });
   }
+  function finishMatchingQuestion({ isCorrect, given, timedOut }) {
+    stopQuestionTimer();
+    const q = currentQuestion();
+    const team = currentTeam();
+    const correct = q.isTitle ? q.author : q.title;
+    game.results.push({ q, isCorrect, given, timedOut, team: team ? team.name : null, isMatching: true });
+    if (team) team.score += isCorrect ? 1 : 0;
+    game.checked = true;
+
+    // Mark the options
+    const correct_val = q.isTitle ? q.author : q.title;
+    for (const b of $(‘title-answer’).querySelectorAll(‘.opt’)) {
+      b.disabled = true;
+      if (b.dataset.value === correct_val) b.classList.add(‘correct’);
+      else if (b.dataset.value === given) b.classList.add(‘wrong’);
+    }
+
+    const fb = $(‘feedback’);
+    fb.innerHTML = ‘’;
+    const label = q.isTitle ? ‘Author’ : ‘Title’;
+    if (timedOut) {
+      const t = document.createElement(‘p’); t.className = ‘points’; t.textContent = ‘Time’s up! No points for this question.’; fb.append(t);
+      fb.append(verdict(label, false, correct_val, given));
+    } else {
+      fb.append(verdict(label, isCorrect, correct_val, given));
+      const line = document.createElement(‘p’);
+      line.className = ‘points’;
+      line.textContent = `+${isCorrect ? 1 : 0} point` + (team ? ` for ${team.name}` : ‘’);
+      fb.append(line);
+    }
+    fb.hidden = false;
+    $(‘check-btn’).hidden = true;
+    const next = $(‘next-btn’);
+    next.hidden = false;
+    next.textContent = game.idx + 1 >= game.order.length ? ‘See results’ : ‘Next question’;
+    next.focus();
+    renderStatus();
+    showPow(timedOut || !isCorrect ? ‘wrong’ : ‘correct’);
+  }
+
   function finishQuestion({ titleOk, authorOk, titleGiven, authorGiven, timedOut }) {
     stopQuestionTimer();
     const q = currentQuestion();
@@ -1010,40 +1172,40 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
     game.checked = true;
 
     // Mark the options / inputs
-    if (game.style === 'choice') {
-      for (const kind of ['title', 'author']) {
-        const correct = kind === 'title' ? q.title : q.author;
-        const given = kind === 'title' ? titleGiven : authorGiven;
-        for (const b of $(`${kind}-answer`).querySelectorAll('.opt')) {
+    if (game.style === ‘choice’) {
+      for (const kind of [‘title’, ‘author’]) {
+        const correct = kind === ‘title’ ? q.title : q.author;
+        const given = kind === ‘title’ ? titleGiven : authorGiven;
+        for (const b of $(`${kind}-answer`).querySelectorAll(‘.opt’)) {
           b.disabled = true;
-          if (b.dataset.value === correct) b.classList.add('correct');
-          else if (b.dataset.value === given) b.classList.add('wrong');
+          if (b.dataset.value === correct) b.classList.add(‘correct’);
+          else if (b.dataset.value === given) b.classList.add(‘wrong’);
         }
       }
     } else {
-      $('title-input').disabled = true; $('author-input').disabled = true;
+      $(‘title-input’).disabled = true; $(‘author-input’).disabled = true;
     }
-    const fb = $('feedback');
-    fb.innerHTML = '';
+    const fb = $(‘feedback’);
+    fb.innerHTML = ‘’;
     if (timedOut) {
-      const t = document.createElement('p'); t.className = 'points'; t.textContent = 'Time’s up! No points for this question.'; fb.append(t);
-      fb.append(verdict('Title', false, q.title, titleGiven), verdict('Author', false, q.author, authorGiven));
+      const t = document.createElement(‘p’); t.className = ‘points’; t.textContent = ‘Time’s up! No points for this question.’; fb.append(t);
+      fb.append(verdict(‘Title’, false, q.title, titleGiven), verdict(‘Author’, false, q.author, authorGiven));
     } else {
-      fb.append(verdict('Title', titleOk, q.title, titleGiven), verdict('Author', authorOk, q.author, authorGiven));
+      fb.append(verdict(‘Title’, titleOk, q.title, titleGiven), verdict(‘Author’, authorOk, q.author, authorGiven));
       const pts = (titleOk ? 1 : 0) + (authorOk ? 1 : 0);
-      const line = document.createElement('p');
-      line.className = 'points';
-      line.textContent = `+${pts} point${pts === 1 ? '' : 's'}` + (team ? ` for ${team.name}` : '');
+      const line = document.createElement(‘p’);
+      line.className = ‘points’;
+      line.textContent = `+${pts} point${pts === 1 ? ‘’ : ‘s’}` + (team ? ` for ${team.name}` : ‘’);
       fb.append(line);
     }
     fb.hidden = false;
-    $('check-btn').hidden = true;
-    const next = $('next-btn');
+    $(‘check-btn’).hidden = true;
+    const next = $(‘next-btn’);
     next.hidden = false;
-    next.textContent = game.idx + 1 >= game.order.length ? 'See results' : 'Next question';
+    next.textContent = game.idx + 1 >= game.order.length ? ‘See results’ : ‘Next question’;
     next.focus();
     renderStatus();
-    showPow(timedOut || (!titleOk && !authorOk) ? 'wrong' : titleOk && authorOk ? 'correct' : 'partial');
+    showPow(timedOut || (!titleOk && !authorOk) ? ‘wrong’ : titleOk && authorOk ? ‘correct’ : ‘partial’);
   }
   function verdict(label, ok, correct, given) {
     const d = document.createElement('div');
@@ -1144,24 +1306,42 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
   function finishRound() {
     if (!game) return;
     const answered = game.results.length;
-    const possible = answered * 2;
-    const score = totalScore();
-    const pct = possible ? Math.round((score / possible) * 100) : 0;
+    let score, possible, pct;
+
+    if (game.gameType === 'matching') {
+      possible = answered;
+      score = game.results.filter(r => r.isCorrect).length;
+      pct = possible ? Math.round((score / possible) * 100) : 0;
+    } else {
+      possible = answered * 2;
+      score = totalScore();
+      pct = possible ? Math.round((score / possible) * 100) : 0;
+    }
+
     const planned = game.order.length;
     $('results-eyebrow').textContent = answered < planned ? `Round ended early · ${answered} of ${planned} questions answered` : `Round complete · ${planned} questions`;
     $('results-heading').textContent = !answered ? 'No questions answered' : pct === 100 ? 'Perfect round!' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Solid practice.' : 'Keep at it.';
     $('results-score').textContent = `${score} / ${possible}`;
-    $('results-percent').textContent = possible ? `${pct}% · ${game.mode === 'team' ? 'team mode' : 'solo mode'}` : '';
+    $('results-percent').textContent = possible ? `${pct}% · ${game.gameType === 'matching' ? 'matching mode' : game.mode === 'team' ? 'team mode' : 'solo mode'}` : '';
 
-    const titles = game.results.filter(r => r.titleOk).length;
-    const authors = game.results.filter(r => r.authorOk).length;
     $('breakdown').innerHTML = '';
-    for (const [label, n] of [['Titles correct', titles], ['Authors correct', authors]]) {
+    if (game.gameType === 'matching') {
+      const correct = game.results.filter(r => r.isCorrect).length;
       const s = document.createElement('div'); s.className = 'stat';
       s.innerHTML = `<span class="eyebrow"></span><b></b>`;
-      s.querySelector('.eyebrow').textContent = label;
-      s.querySelector('b').textContent = `${n} / ${answered}`;
+      s.querySelector('.eyebrow').textContent = 'Matches correct';
+      s.querySelector('b').textContent = `${correct} / ${answered}`;
       $('breakdown').append(s);
+    } else {
+      const titles = game.results.filter(r => r.titleOk).length;
+      const authors = game.results.filter(r => r.authorOk).length;
+      for (const [label, n] of [['Titles correct', titles], ['Authors correct', authors]]) {
+        const s = document.createElement('div'); s.className = 'stat';
+        s.innerHTML = `<span class="eyebrow"></span><b></b>`;
+        s.querySelector('.eyebrow').textContent = label;
+        s.querySelector('b').textContent = `${n} / ${answered}`;
+        $('breakdown').append(s);
+      }
     }
 
     const board = $('board');
@@ -1181,19 +1361,35 @@ const QUESTIONS = /*QUESTIONS_START*/[{"q":"In which book is a little brother af
       board.hidden = false;
     } else board.hidden = true;
 
-    const missed = game.results.filter(r => !r.titleOk || !r.authorOk);
+    let missed;
+    if (game.gameType === 'matching') {
+      missed = game.results.filter(r => !r.isCorrect);
+    } else {
+      missed = game.results.filter(r => !r.titleOk || !r.authorOk);
+    }
     $('missed-wrap').hidden = missed.length === 0;
     $('missed-eyebrow').textContent = `Review these · ${missed.length} question${missed.length === 1 ? '' : 's'}`;
     const list = $('missed'); list.innerHTML = '';
     for (const r of missed) {
       const item = document.createElement('div'); item.className = 'missed-item';
-      const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = r.q.q;
-      const ans = document.createElement('div');
-      ans.innerHTML = `<span class="tag"></span> <span></span> &nbsp; <span class="tag"></span> <span></span>`;
-      const tags = ans.querySelectorAll('.tag'), vals = ans.querySelectorAll('span:not(.tag)');
-      tags[0].className = 'tag ' + (r.titleOk ? 'ok' : 'miss'); tags[0].textContent = 'Title'; vals[0].textContent = r.q.title;
-      tags[1].className = 'tag ' + (r.authorOk ? 'ok' : 'miss'); tags[1].textContent = 'Author'; vals[1].textContent = r.q.author;
-      item.append(qEl, ans);
+      if (game.gameType === 'matching') {
+        const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = r.q.isTitle ? `"${r.q.title}" is by which author?` : `Who wrote this?`;
+        const ans = document.createElement('div');
+        const correct = r.q.isTitle ? r.q.author : r.q.title;
+        ans.innerHTML = `<span class="tag miss">Wrong</span> <span></span> &nbsp; <span class="tag ok">Correct</span> <span></span>`;
+        const vals = ans.querySelectorAll('span:not(.tag)');
+        vals[0].textContent = r.given;
+        vals[1].textContent = correct;
+        item.append(qEl, ans);
+      } else {
+        const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = r.q.q;
+        const ans = document.createElement('div');
+        ans.innerHTML = `<span class="tag"></span> <span></span> &nbsp; <span class="tag"></span> <span></span>`;
+        const tags = ans.querySelectorAll('.tag'), vals = ans.querySelectorAll('span:not(.tag)');
+        tags[0].className = 'tag ' + (r.titleOk ? 'ok' : 'miss'); tags[0].textContent = 'Title'; vals[0].textContent = r.q.title;
+        tags[1].className = 'tag ' + (r.authorOk ? 'ok' : 'miss'); tags[1].textContent = 'Author'; vals[1].textContent = r.q.author;
+        item.append(qEl, ans);
+      }
       const notes = [r.timedOut ? 'Time ran out' : '', r.team ? `Asked of ${r.team}` : ''].filter(Boolean);
       if (notes.length) { const t = document.createElement('div'); t.className = 'muted small'; t.textContent = notes.join(' · '); item.append(t); }
       list.append(item);
