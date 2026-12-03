@@ -41,11 +41,24 @@ TEMPLATE = HERE / "template.html"
 LIVE_TEMPLATE = HERE / "live-template.html"
 LIVE_CONFIG = HERE / "supabase-config.json"
 START, END = "/*QUESTIONS_START*/", "/*QUESTIONS_END*/"
+MATCH_START, MATCH_END = "/*MATCHING_START*/", "/*MATCHING_END*/"
 
 
 def clean(value):
     text = "" if value is None else str(value)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def extract_matching(questions):
+    """Extract unique title/author pairs for matching game."""
+    seen = set()
+    pairs = []
+    for q in questions:
+        key = (q["title"], q["author"])
+        if key not in seen:
+            seen.add(key)
+            pairs.append({"title": q["title"], "author": q["author"]})
+    return pairs
 
 
 def load_questions(path):
@@ -113,9 +126,17 @@ def build_level(level_dir, template, live_template=None):
 
     questions, skipped = load_questions(xlsx)
     payload = json.dumps(questions, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    matching = extract_matching(questions)
+    matching_payload = json.dumps(matching, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
     start = template.index(START) + len(START)
     end = template.index(END)
     page = template[:start] + payload + template[end:]
+
+    match_start = page.index(MATCH_START) + len(MATCH_START)
+    match_end = page.index(MATCH_END)
+    page = page[:match_start] + matching_payload + page[match_end:]
+
     page = (page
             .replace("{{GAME_NAME}}", html.escape(name))
             .replace("{{SLUG}}", level_dir.name)
@@ -130,6 +151,11 @@ def build_level(level_dir, template, live_template=None):
         live = (live_template.replace("{{BASE_CSS}}", base_css)
                 .replace("{{LIVE_CONFIG}}", json.dumps(live_config()).replace("</", "<\\/")))
         live = live[:live.index(START) + len(START)] + payload + live[live.index(END):]
+
+        match_start = live.index(MATCH_START) + len(MATCH_START)
+        match_end = live.index(MATCH_END)
+        live = live[:match_start] + matching_payload + live[match_end:]
+
         live = (live
                 .replace("{{GAME_NAME}}", html.escape(name))
                 .replace("{{SLUG}}", level_dir.name)

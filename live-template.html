@@ -74,6 +74,13 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
       </div>
       <div class="field"><span class="eyebrow">Teams joined</span><div class="team-chips" id="lobby-teams"><span class="muted">Waiting for teams…</span></div></div>
       <div class="field">
+        <span class="eyebrow">Game type</span>
+        <div class="seg" id="game-type-picker" role="group" aria-label="Game type">
+          <button type="button" data-gametype="regular" aria-pressed="true">Regular questions</button>
+          <button type="button" data-gametype="matching" aria-pressed="false">Title/Author matching</button>
+        </div>
+      </div>
+      <div class="field" id="count-field">
         <span class="eyebrow">How many questions?</span>
         <div class="seg" id="count-picker" role="group" aria-label="Number of questions">
           <button type="button" data-count="5" aria-pressed="false">5</button>
@@ -83,7 +90,7 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
           <button type="button" data-count="50" aria-pressed="false">50</button>
         </div>
       </div>
-      <div class="field">
+      <div class="field" id="style-field">
         <span class="eyebrow">Answer style</span>
         <div class="seg" id="style-picker" role="group" aria-label="Answer style">
           <button type="button" data-style="choice" aria-pressed="true">Multiple choice</button>
@@ -147,6 +154,7 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
 
 <script>
 const QUESTIONS = /*QUESTIONS_START*/[]/*QUESTIONS_END*/;
+const MATCHING = /*MATCHING_START*/[]/*MATCHING_END*/;
 const LIVE_CONFIG = {{LIVE_CONFIG}};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -288,6 +296,26 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
       d.append(el('div', 'small', line));
     }
     return d;
+  }
+
+  // ---------- Matching game helpers ----------
+  function generateMatchingQuestions(count) {
+    const n = Math.min(count || MATCHING.length, MATCHING.length);
+    const pool = shuffle(MATCHING.map((_, i) => i));
+    const questions = [];
+    for (let i = 0; i < n; i++) {
+      const pair = MATCHING[pool[i]];
+      const isTitle = i % 2 === 0;
+      questions.push({ title: pair.title, author: pair.author, isTitle, idx: pool[i] });
+    }
+    return questions;
+  }
+  function pickMatchingOptions(question) {
+    const isTitle = question.isTitle;
+    const pool = isTitle ? MATCHING.map(p => p.title) : MATCHING.map(p => p.author);
+    const correct = isTitle ? question.title : question.author;
+    const others = shuffle(pool.filter(v => v !== correct)).slice(0, 3);
+    return shuffle([correct, ...others]);
   }
 
   // ---------- Realtime connection (Supabase Realtime broadcast: no database tables needed) ----------
