@@ -162,6 +162,7 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
 (function () {
   'use strict';
   const SLUG = '{{SLUG}}';
+  const LIVE_VERSION = '{{LIVE_VERSION}}';
   const $ = id => document.getElementById(id);
   const QMS = 30000;          // time per question
   const GRACE = 1500;         // extra wait after the clock for late answers to arrive
@@ -368,7 +369,7 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
 
   function hostState() {
     const m = {
-      t: 'state', code: H.code, phase: H.phase, style: H.settings.style, gameType: H.settings.gameType,
+      t: 'state', v: LIVE_VERSION, code: H.code, phase: H.phase, style: H.settings.style, gameType: H.settings.gameType,
       teams: H.teams.map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, done: !!H.answers[t.id] }))
     };
     if (H.phase === 'question') {
@@ -659,6 +660,11 @@ const LIVE_CONFIG = {{LIVE_CONFIG}};
   }
   function teamMessage(p) {
     if (!p || p.t !== 'state' || p.code !== T.code) return;
+    // This device has an older (cached) copy of the game than the teacher: reload once; the saved join rejoins automatically.
+    if (p.v && p.v !== LIVE_VERSION && new URLSearchParams(location.search).get('v') !== p.v) {
+      location.replace(location.pathname + '?v=' + encodeURIComponent(p.v));
+      return;
+    }
     T.state = p;
     renderTeam();
   }

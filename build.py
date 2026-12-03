@@ -24,6 +24,7 @@ If a level's data folder holds several .xlsx files, the most recently
 committed one (by git history) is used, falling back to file modification time.
 """
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -156,7 +157,9 @@ def build_level(level_dir, template, live_template=None):
         match_end = live.index(MATCH_END)
         live = live[:match_start] + matching_payload + live[match_end:]
 
+        version = hashlib.sha1(live.encode("utf-8")).hexdigest()[:10]  # before the date, so it changes only when content does
         live = (live
+                .replace("{{LIVE_VERSION}}", version)
                 .replace("{{GAME_NAME}}", html.escape(name))
                 .replace("{{SLUG}}", level_dir.name)
                 .replace("{{SOURCE_FILE}}", html.escape(xlsx.name))
