@@ -404,7 +404,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
 (function () {
   'use strict';
   const SLUG = 'middle-school';
-  const LIVE_VERSION = '88c3694f28';
+  const LIVE_VERSION = 'cd9b67a083';
   const $ = id => document.getElementById(id);
   const QMS = 30000;          // time per question
   const GRACE = 1500;         // extra wait after the clock for late answers to arrive
@@ -940,6 +940,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
   function buildQuestionUI(s) {
     const body = $('team-body'); body.innerHTML = '';
     T.picks = {}; T.autoSent = false; T.submitted = false;
+    T.asked = { qi: s.q.qi, text: s.q.text, isTitle: s.q.isTitle };
     body.append(el('p', 'question', s.q.text));
 
     if (s.gameType === 'matching') {
@@ -1042,15 +1043,23 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
       $('team-counter').textContent = `Question ${s.q.qi + 1} of ${s.q.total}`;
       const matching = s.gameType === 'matching';
       const r = s.reveal.per[T.id] || { tOk: false, aOk: false, isCorrect: false, none: true };
+      const asked = T.asked && T.asked.qi === s.q.qi ? T.asked : {};
       body.innerHTML = '';
-      body.append(el('p', 'question', s.q.text));
+      body.append(el('p', 'question', s.q.text || asked.text || ''));
       if (r.none) body.append(el('p', 'points', 'No answer was received in time.'));
       let pts;
       if (matching) {
         if (!r.none) body.append(verdictBox('Your match', r.isCorrect, s.reveal.correct, r.given));
+        let { title, author } = s.reveal;
+        if (!title || !author) { // the teacher's copy may only send the matched answer: find its book here
+          const c = s.reveal.correct, shown = asked.text || '';
+          const pair = MATCHING.find(x => asked.isTitle ? x.author === c && shown.includes(x.title) : x.title === c && shown.includes(x.author))
+            || MATCHING.find(x => x.title === c || x.author === c);
+          if (pair) { title = pair.title; author = pair.author; }
+        }
         const ans = el('div', 'verdict ok');
-        const t = el('div'); t.append(el('span', 'mark', 'Title:'), ' ', el('b', null, s.reveal.title));
-        const a = el('div'); a.append(el('span', 'mark', 'Author:'), ' ', el('b', null, s.reveal.author));
+        const t = el('div'); t.append(el('span', 'mark', 'Title:'), ' ', el('b', null, title || ''));
+        const a = el('div'); a.append(el('span', 'mark', 'Author:'), ' ', el('b', null, author || ''));
         ans.append(t, a); body.append(ans);
         pts = r.isCorrect ? 1 : 0;
       } else {
