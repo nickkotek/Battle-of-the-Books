@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+(function () {
+  var t = null;
+  try {
+    t = new URLSearchParams(location.search).get('theme');
+    if (t === 'classic' || t === 'hornets') localStorage.setItem('bob-theme', t);
+    else t = localStorage.getItem('bob-theme');
+  } catch (e) { /* storage unavailable: use the link or the default */ }
+  document.documentElement.setAttribute('data-theme', t === 'classic' || t === 'hornets' ? t : 'hornets');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elementary School Battle of the Books: Live classroom game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -212,16 +223,16 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
   animation: pow-in .28s cubic-bezier(.2, 1.5, .4, 1), pow-shake .45s .28s ease-in-out 3, pow-out .35s 1.95s ease-in forwards;
 }
 .pow-burst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.pow-shape { fill: var(--pow-fill, #ffd60a); stroke: #0b0b0b; stroke-width: 7; stroke-linejoin: round; }
+.pow-shape { fill: var(--pow-fill, var(--pow-correct)); stroke: #0b0b0b; stroke-width: 7; stroke-linejoin: round; }
 .pow-shape-back { fill: #0b0b0b; transform: translate(10px, 12px); }
 .pow-text {
   position: relative; padding: 0 13%; text-align: center; font-family: var(--display); font-weight: 800; text-transform: uppercase;
   font-size: clamp(1.8rem, 6vw, 3.4rem); line-height: 1.02; letter-spacing: .01em; color: #0b0b0b; text-wrap: balance;
-  transform: rotate(-6deg); text-shadow: 3px 3px 0 #fff6cc, 5px 5px 0 #0b0b0b;
+  transform: rotate(-6deg); text-shadow: 3px 3px 0 var(--pow-partial), 5px 5px 0 #0b0b0b;
 }
 .pow-text.long { font-size: clamp(1.25rem, 4vw, 2.3rem); }
-.pow.correct { --pow-fill: #ffd60a; }
-.pow.partial { --pow-fill: #fff6cc; }
+.pow.correct { --pow-fill: var(--pow-correct); }
+.pow.partial { --pow-fill: var(--pow-partial); }
 .pow.wrong { --pow-fill: #f27b7b; }
 @keyframes pow-in { from { transform: scale(.15) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes pow-shake {
@@ -260,9 +271,25 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
 .team-note .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--team); }
 .per-team { display: grid; gap: 8px; }
 .per-team .board-row small { color: var(--muted); font-weight: 600; margin-left: 6px; }
+/* Themes. Hornets is the default look; classic removes the school colors and mascot. */
+:root { --book-a: #ffd60a; --book-b: #0b0b0b; --book-c: #fff6cc; --book-edge: #fff6cc; --pow-correct: #ffd60a; --pow-partial: #fff6cc;
+  --label-a: #0b0b0b; --label-b: #ffd60a; --label-c: #0b0b0b; }
+html[data-theme="classic"] {
+  --bg: #101826; --card: #1a2436; --fg: #f3eee4; --muted: #aab4c5; --line: #2e3c54;
+  --accent: #5ccfbb; --accent-fg: #0d1a22; --accent-soft: #163a3a;
+  --ink: #5ccfbb; --ink-fg: #0d1a22; --ink-soft: #15302f;
+  --book-a: #c8553d; --book-b: #2f6690; --book-c: #f3eee4; --book-edge: #f3eee4;
+  --pow-correct: #5ccfbb; --pow-partial: #f3eee4;
+  --label-a: #f3eee4; --label-b: #f3eee4; --label-c: #2f6690;
+}
+html[data-theme="classic"] .brand-mascot, html[data-theme="classic"] .hero .mascot { display: none; }
+html[data-theme="classic"] .brand-books { left: 4%; width: 92%; bottom: 22%; }
+html[data-theme="classic"] .hero { width: min(340px, 100%); aspect-ratio: 320 / 190; }
+html[data-theme="classic"] .hero .books { left: 0; bottom: 0; width: 100%; }
 /* Stacks of books down both margins; shown only when the window is wide enough to leave margins free */
 .side-books { display: none; position: fixed; top: 0; bottom: 0; width: 180px; z-index: 0; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 180 440%22 width=%22180%22 height=%22440%22%3E%3Cg%3E%3Crect x=%2218%22 y=%223.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2234%22 y1=%2220.0%22 x2=%22100%22 y2=%2220.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2230%22 y=%2243.0%22 width=%22128%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2246%22 y1=%2260.0%22 x2=%22100%22 y2=%2260.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 92.0 100.0%29%22%3E%3Crect x=%2212%22 y=%2283.0%22 width=%22160%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2228%22 y1=%22100.0%22 x2=%22100%22 y2=%22100.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2226%22 y=%22123.0%22 width=%22136%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2242%22 y1=%22140.0%22 x2=%22101%22 y2=%22140.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2238%22 y=%22163.0%22 width=%22118%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2254%22 y1=%22180.0%22 x2=%22103%22 y2=%22180.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%282 91.0 220.0%29%22%3E%3Crect x=%2216%22 y=%22203.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2232%22 y1=%22220.0%22 x2=%2298%22 y2=%22220.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2224%22 y=%22243.0%22 width=%22140%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2240%22 y1=%22260.0%22 x2=%22101%22 y2=%22260.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2234%22 y=%22283.0%22 width=%22124%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2250%22 y1=%22300.0%22 x2=%22102%22 y2=%22300.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2214%22 y=%22323.0%22 width=%22156%22 height=%2234%22 rx=%225%22 fill=%22%23ffd60a%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2230%22 y1=%22340.0%22 x2=%22100%22 y2=%22340.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 94.0 380.0%29%22%3E%3Crect x=%2228%22 y=%22363.0%22 width=%22132%22 height=%2234%22 rx=%225%22 fill=%22%230b0b0b%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2244%22 y1=%22380.0%22 x2=%22101%22 y2=%22380.0%22 stroke=%22%23ffd60a%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2220%22 y=%22403.0%22 width=%22146%22 height=%2234%22 rx=%225%22 fill=%22%23fff6cc%22 stroke=%22%23fff6cc%22 stroke-width=%224%22/%3E%3Cline x1=%2236%22 y1=%22420.0%22 x2=%22100%22 y2=%22420.0%22 stroke=%22%230b0b0b%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") center top / 180px 440px repeat-y; opacity: 0.9; }
+html[data-theme="classic"] .side-books { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 180 440%22 width=%22180%22 height=%22440%22%3E%3Cg%3E%3Crect x=%2218%22 y=%223.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23c8553d%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2234%22 y1=%2220.0%22 x2=%22100%22 y2=%2220.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2230%22 y=%2243.0%22 width=%22128%22 height=%2234%22 rx=%225%22 fill=%22%232f6690%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2246%22 y1=%2260.0%22 x2=%22100%22 y2=%2260.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 92.0 100.0%29%22%3E%3Crect x=%2212%22 y=%2283.0%22 width=%22160%22 height=%2234%22 rx=%225%22 fill=%22%23f3eee4%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2228%22 y1=%22100.0%22 x2=%22100%22 y2=%22100.0%22 stroke=%22%232f6690%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2226%22 y=%22123.0%22 width=%22136%22 height=%2234%22 rx=%225%22 fill=%22%23c8553d%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2242%22 y1=%22140.0%22 x2=%22101%22 y2=%22140.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2238%22 y=%22163.0%22 width=%22118%22 height=%2234%22 rx=%225%22 fill=%22%232f6690%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2254%22 y1=%22180.0%22 x2=%22103%22 y2=%22180.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%282 91.0 220.0%29%22%3E%3Crect x=%2216%22 y=%22203.0%22 width=%22150%22 height=%2234%22 rx=%225%22 fill=%22%23c8553d%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2232%22 y1=%22220.0%22 x2=%2298%22 y2=%22220.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2224%22 y=%22243.0%22 width=%22140%22 height=%2234%22 rx=%225%22 fill=%22%23f3eee4%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2240%22 y1=%22260.0%22 x2=%22101%22 y2=%22260.0%22 stroke=%22%232f6690%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2234%22 y=%22283.0%22 width=%22124%22 height=%2234%22 rx=%225%22 fill=%22%232f6690%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2250%22 y1=%22300.0%22 x2=%22102%22 y2=%22300.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2214%22 y=%22323.0%22 width=%22156%22 height=%2234%22 rx=%225%22 fill=%22%23c8553d%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2230%22 y1=%22340.0%22 x2=%22100%22 y2=%22340.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-2 94.0 380.0%29%22%3E%3Crect x=%2228%22 y=%22363.0%22 width=%22132%22 height=%2234%22 rx=%225%22 fill=%22%232f6690%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2244%22 y1=%22380.0%22 x2=%22101%22 y2=%22380.0%22 stroke=%22%23f3eee4%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg%3E%3Crect x=%2220%22 y=%22403.0%22 width=%22146%22 height=%2234%22 rx=%225%22 fill=%22%23f3eee4%22 stroke=%22%23f3eee4%22 stroke-width=%224%22/%3E%3Cline x1=%2236%22 y1=%22420.0%22 x2=%22100%22 y2=%22420.0%22 stroke=%22%232f6690%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E"); }
 .side-books.left { left: max(8px, env(safe-area-inset-left, 0px)); }
 .side-books.right { right: max(8px, env(safe-area-inset-right, 0px)); transform: scaleX(-1); }
 @media (min-width: 1180px) { .side-books { display: block; } }
@@ -279,7 +306,7 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
     </div>
     <div class="row">
       <div class="status" id="status" hidden></div>
-      <a class="chip tool" id="exit-link" href="index.html" style="text-decoration:none">Back to game menu</a>
+      <a class="chip tool" id="exit-link" href="index.html" style="text-decoration:none; color: inherit">Back to game menu</a>
     </div>
   </header>
 
@@ -394,7 +421,7 @@ input.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-weight
     </section>
   </main>
 
-  <footer>Question bank from BOB_Elementary_Questions_2026_2027_Student_Practice.xlsx, rebuilt 2026-12-03. Please use team names, not students’ real names.</footer>
+  <footer>Question bank from BOB_Elementary_Questions_2026_2027_Student_Practice.xlsx, rebuilt 2026-12-08. Please use team names, not students’ real names.</footer>
 </div>
 
 <script>
@@ -407,7 +434,7 @@ const LIVE_CONFIG = {"url": "https://gjrubrzdorlxgbrccsvw.supabase.co", "anonKey
 (function () {
   'use strict';
   const SLUG = 'elementary';
-  const LIVE_VERSION = '4dc35256d4';
+  const LIVE_VERSION = 'a269f30b83';
   const $ = id => document.getElementById(id);
   const QMS = 30000;          // time per question
   const GRACE = 1500;         // extra wait after the clock for late answers to arrive

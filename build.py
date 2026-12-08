@@ -145,7 +145,8 @@ def build_level(level_dir, template, live_template=None):
             .replace("{{BUILD_DATE}}", dt.date.today().isoformat())
             .replace("{{SIDE_BOOKS_CSS}}", side_books_css())
             .replace("{{SIDE_BOOKS_HTML}}", SIDE_BOOKS_HTML)
-            .replace("{{JINGLE_JS}}", JINGLE_JS))
+            .replace("{{JINGLE_JS}}", JINGLE_JS)
+            .replace("{{THEME_JS}}", THEME_JS))
     (level_dir / "index.html").write_text(page, encoding="utf-8")
     if live_template is not None:
         base_css = re.search(r"<style>(.*?)\{\{SIDE_BOOKS_CSS\}\}</style>", template, re.S).group(1)
@@ -165,7 +166,8 @@ def build_level(level_dir, template, live_template=None):
                 .replace("{{SOURCE_FILE}}", html.escape(xlsx.name))
                 .replace("{{BUILD_DATE}}", dt.date.today().isoformat())
                 .replace("{{SIDE_BOOKS_CSS}}", side_books_css())
-                .replace("{{SIDE_BOOKS_HTML}}", SIDE_BOOKS_HTML))
+                .replace("{{SIDE_BOOKS_HTML}}", SIDE_BOOKS_HTML)
+                .replace("{{THEME_JS}}", THEME_JS))
         (level_dir / "live.html").write_text(live, encoding="utf-8")
     (level_dir / "questions.json").write_text(json.dumps(questions, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -180,21 +182,21 @@ def build_level(level_dir, template, live_template=None):
 # ---------- Decorative columns of stacked books down both page margins ----------
 # One tile (180 x 440) that repeats vertically; book heights and gaps sum to the tile
 # height so the seam between tiles is invisible.
-def _side_books_tile():
-    books = [  # (x, width, fill, label colour, tilt)
-        (18, 150, "#ffd60a", "#0b0b0b", 0), (30, 128, "#0b0b0b", "#ffd60a", 0), (12, 160, "#fff6cc", "#0b0b0b", -2),
-        (26, 136, "#ffd60a", "#0b0b0b", 0), (38, 118, "#0b0b0b", "#ffd60a", 0), (16, 150, "#ffd60a", "#0b0b0b", 2),
-        (24, 140, "#fff6cc", "#0b0b0b", 0), (34, 124, "#0b0b0b", "#ffd60a", 0), (14, 156, "#ffd60a", "#0b0b0b", 0),
-        (28, 132, "#0b0b0b", "#ffd60a", -2), (20, 146, "#fff6cc", "#0b0b0b", 0),
+def _side_books_tile(theme):
+    pal = PALETTES[theme]
+    books = [  # (x, width, colour slot, tilt)
+        (18, 150, "a", 0), (30, 128, "b", 0), (12, 160, "c", -2), (26, 136, "a", 0), (38, 118, "b", 0), (16, 150, "a", 2),
+        (24, 140, "c", 0), (34, 124, "b", 0), (14, 156, "a", 0), (28, 132, "b", -2), (20, 146, "c", 0),
     ]
     h, gap = 34, 6  # 11 books x 40 = 440
     parts = []
-    for i, (x, w, fill, label, tilt) in enumerate(books):
+    for i, (x, w, slot, tilt) in enumerate(books):
+        fill, label = pal[slot], pal["label"][slot]
         y = i * (h + gap) + gap / 2
         cx, cy = x + w / 2, y + h / 2
         tr = f' transform="rotate({tilt} {cx} {cy})"' if tilt else ""
         parts.append(
-            f'<g{tr}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="{fill}" stroke="#fff6cc" stroke-width="4"/>'
+            f'<g{tr}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="{fill}" stroke="{pal['edge']}" stroke-width="4"/>'
             f'<line x1="{x + 16}" y1="{cy}" x2="{x + w * 0.55:.0f}" y2="{cy}" stroke="{label}" stroke-width="5" stroke-linecap="round"/></g>'
         )
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 440" width="180" height="440">' + "".join(parts) + "</svg>"
@@ -202,15 +204,61 @@ def _side_books_tile():
 
 def side_books_css():
     from urllib.parse import quote
-    uri = "data:image/svg+xml," + quote(_side_books_tile(), safe="/:=, ")
-    return (
+    uri = {t: "data:image/svg+xml," + quote(_side_books_tile(t), safe="/:=, ") for t in PALETTES}
+    return theme_css() + (
         "/* Stacks of books down both margins; shown only when the window is wide enough to leave margins free */\n"
         ".side-books { display: none; position: fixed; top: 0; bottom: 0; width: 180px; z-index: 0; pointer-events: none;\n"
-        f"  background: url(\"{uri}\") center top / 180px 440px repeat-y; opacity: 0.9; }}\n"
+        f"  background: url(\"{uri['hornets']}\") center top / 180px 440px repeat-y; opacity: 0.9; }}\n"
+        f"html[data-theme=\"classic\"] .side-books {{ background-image: url(\"{uri['classic']}\"); }}\n"
         ".side-books.left { left: max(8px, env(safe-area-inset-left, 0px)); }\n"
         ".side-books.right { right: max(8px, env(safe-area-inset-right, 0px)); transform: scaleX(-1); }\n"
         "@media (min-width: 1180px) { .side-books { display: block; } }\n"
     )
+
+
+# Two looks: "hornets" (school colors and mascot, the default) and "classic" (no school branding).
+# A visitor picks one with ?theme=classic or ?theme=hornets on any page, or the Look button on the
+# main page; the choice is remembered on that device for every page.
+DEFAULT_THEME = "hornets"
+THEME_JS = """<script>
+(function () {
+  var t = null;
+  try {
+    t = new URLSearchParams(location.search).get('theme');
+    if (t === 'classic' || t === 'hornets') localStorage.setItem('bob-theme', t);
+    else t = localStorage.getItem('bob-theme');
+  } catch (e) { /* storage unavailable: use the link or the default */ }
+  document.documentElement.setAttribute('data-theme', t === 'classic' || t === 'hornets' ? t : '__DEFAULT__');
+})();
+</script>""".replace("__DEFAULT__", DEFAULT_THEME)
+
+PALETTES = {
+    # book fills a, b, c; the edge colour; the label line drawn on each fill
+    "hornets": {"a": "#ffd60a", "b": "#0b0b0b", "c": "#fff6cc", "edge": "#fff6cc",
+                "label": {"a": "#0b0b0b", "b": "#ffd60a", "c": "#0b0b0b"}},
+    "classic": {"a": "#c8553d", "b": "#2f6690", "c": "#f3eee4", "edge": "#f3eee4",
+                "label": {"a": "#f3eee4", "b": "#f3eee4", "c": "#2f6690"}},
+}
+
+
+def theme_css():
+    h, c = PALETTES["hornets"], PALETTES["classic"]
+    return f"""/* Themes. Hornets is the default look; classic removes the school colors and mascot. */
+:root {{ --book-a: {h["a"]}; --book-b: {h["b"]}; --book-c: {h["c"]}; --book-edge: {h["edge"]}; --pow-correct: #ffd60a; --pow-partial: #fff6cc;
+  --label-a: {h["label"]["a"]}; --label-b: {h["label"]["b"]}; --label-c: {h["label"]["c"]}; }}
+html[data-theme="classic"] {{
+  --bg: #101826; --card: #1a2436; --fg: #f3eee4; --muted: #aab4c5; --line: #2e3c54;
+  --accent: #5ccfbb; --accent-fg: #0d1a22; --accent-soft: #163a3a;
+  --ink: #5ccfbb; --ink-fg: #0d1a22; --ink-soft: #15302f;
+  --book-a: {c["a"]}; --book-b: {c["b"]}; --book-c: {c["c"]}; --book-edge: {c["edge"]};
+  --pow-correct: #5ccfbb; --pow-partial: #f3eee4;
+  --label-a: {c["label"]["a"]}; --label-b: {c["label"]["b"]}; --label-c: {c["label"]["c"]};
+}}
+html[data-theme="classic"] .brand-mascot, html[data-theme="classic"] .hero .mascot {{ display: none; }}
+html[data-theme="classic"] .brand-books {{ left: 4%; width: 92%; bottom: 22%; }}
+html[data-theme="classic"] .hero {{ width: min(340px, 100%); aspect-ratio: 320 / 190; }}
+html[data-theme="classic"] .hero .books {{ left: 0; bottom: 0; width: 100%; }}
+"""
 
 
 SIDE_BOOKS_HTML = '<div class="side-books left" aria-hidden="true"></div>\n<div class="side-books right" aria-hidden="true"></div>'
@@ -279,6 +327,7 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+__THEME_JS__
 <title>Battle of the Books Practice</title>
 <style>
 :root { color-scheme: dark; --bg: #0b0b0b; --card: #1b1a14; --fg: #fff6cc; --muted: #c2b88c; --line: #3d3920; --accent: #ffd60a; --accent-fg: #0b0b0b; }
@@ -298,6 +347,7 @@ a.level .play { padding: 10px 18px; border-radius: 10px; background: var(--accen
 .heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .sound { font: inherit; font-weight: 800; font-size: 0.9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
 .sound[aria-pressed="false"] { opacity: 0.7; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
 main { position: relative; z-index: 1; }
 __SIDE_BOOKS_CSS__
 /* Mascot on a stack of books, under the closing line */
@@ -315,7 +365,10 @@ __SIDE_BOOKS_HTML__
       <h1>Battle of the Books Practice</h1>
       <p>Pick your school to start practicing.</p>
     </div>
-    <button class="sound" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    <div class="tools">
+      <button class="sound" id="theme-btn" type="button">Look: Hornets</button>
+      <button class="sound" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </div>
   </div>
   <div class="levels">
 __LEVELS__
@@ -325,19 +378,19 @@ __LEVELS__
   <div class="hero" aria-hidden="true">
     <div class="books">
       <svg viewBox="0 0 320 190">
-        <g stroke="#fff6cc" stroke-width="5" stroke-linejoin="round">
-          <rect x="12" y="150" width="296" height="34" rx="6" fill="#ffd60a"/>
-          <rect x="30" y="114" width="262" height="34" rx="6" fill="#0b0b0b"/>
-          <g transform="rotate(-4 160 95)"><rect x="26" y="78" width="268" height="34" rx="6" fill="#fff6cc"/></g>
-          <rect x="48" y="42" width="228" height="34" rx="6" fill="#ffd60a"/>
-          <rect x="70" y="8" width="190" height="32" rx="6" fill="#0b0b0b"/>
+        <g style="stroke: var(--book-edge)" stroke-width="5" stroke-linejoin="round">
+          <rect x="12" y="150" width="296" height="34" rx="6" style="fill: var(--book-a)"/>
+          <rect x="30" y="114" width="262" height="34" rx="6" style="fill: var(--book-b)"/>
+          <g transform="rotate(-4 160 95)"><rect x="26" y="78" width="268" height="34" rx="6" style="fill: var(--book-c)"/></g>
+          <rect x="48" y="42" width="228" height="34" rx="6" style="fill: var(--book-a)"/>
+          <rect x="70" y="8" width="190" height="32" rx="6" style="fill: var(--book-b)"/>
         </g>
         <g stroke-linecap="round" stroke-width="6">
-          <line x1="40" y1="167" x2="150" y2="167" stroke="#0b0b0b"/>
-          <line x1="58" y1="131" x2="150" y2="131" stroke="#ffd60a"/>
-          <g transform="rotate(-4 160 95)"><line x1="54" y1="95" x2="140" y2="95" stroke="#0b0b0b"/></g>
-          <line x1="76" y1="59" x2="150" y2="59" stroke="#0b0b0b"/>
-          <line x1="98" y1="24" x2="160" y2="24" stroke="#ffd60a"/>
+          <line x1="40" y1="167" x2="150" y2="167" style="stroke: var(--label-a)"/>
+          <line x1="58" y1="131" x2="150" y2="131" style="stroke: var(--label-b)"/>
+          <g transform="rotate(-4 160 95)"><line x1="54" y1="95" x2="140" y2="95" style="stroke: var(--label-c)"/></g>
+          <line x1="76" y1="59" x2="150" y2="59" style="stroke: var(--label-a)"/>
+          <line x1="98" y1="24" x2="160" y2="24" style="stroke: var(--label-b)"/>
         </g>
       </svg>
     </div>
@@ -354,6 +407,15 @@ __JINGLE_JS__
     soundBtn.setAttribute('aria-pressed', String(on));
     soundBtn.textContent = on ? 'Sound: On' : 'Sound: Off';
     BobSound.setEnabled(on);
+  });
+  const themeBtn = document.getElementById('theme-btn');
+  const themeName = t => t === 'classic' ? 'Classic' : 'Hornets';
+  themeBtn.textContent = 'Look: ' + themeName(document.documentElement.getAttribute('data-theme'));
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'classic' ? 'hornets' : 'classic';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('bob-theme', next); } catch (e) { /* not remembered */ }
+    themeBtn.textContent = 'Look: ' + themeName(next);
   });
 </script>
 </body>
@@ -376,7 +438,8 @@ def build_landing(built, pending):
     page = (LANDING.replace("__LEVELS__", "\n".join(rows))
             .replace("__SIDE_BOOKS_CSS__", side_books_css())
             .replace("__SIDE_BOOKS_HTML__", SIDE_BOOKS_HTML)
-            .replace("__JINGLE_JS__", JINGLE_JS))
+            .replace("__JINGLE_JS__", JINGLE_JS)
+            .replace("__THEME_JS__", THEME_JS))
     (HERE / "index.html").write_text(page, encoding="utf-8")
 
 
